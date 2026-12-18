@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/target.gd" id="1"]
+
+[sub_resource type="CapsuleShape3D" id="Shape"]
+radius = 0.39
+height = 1.6
+
+[sub_resource type="StandardMaterial3D" id="Material"]
+albedo_color = Color(0.47, 0.26, 0.19, 1)
+
+[sub_resource type="CylinderMesh" id="Model"]
+material = SubResource("Material")
+top_radius = 0.35
+bottom_radius = 0.45
+height = 1.57
+radial_segments = 6
+
+[node name="Target" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 3
+floor_snap_length = 0.25
+script = ExtResource("1")
+
+[node name="Collider" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.8, 0)
+shape = SubResource("Shape")
+
+[node name="Model" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.79, 0)
+mesh = SubResource("Model")
+
+[node name="HealthLabel" type="Label3D" parent="."]
+position = Vector3(0, 1.9, 0)
+text = "90 / 90"
+billboard = 1
+pixel_size = 0.008

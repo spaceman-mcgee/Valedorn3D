@@ -1,0 +1,11 @@
+# Game design
+
+Valedorn is a medieval fantasy adventure built around fluid action combat, authored settlements, procedural wilderness, permanent discoveries, and earned recognition. The traveler begins without a prophecy or special status. The Adventurer, Merchant, Artisan and Explorer lifestyles can overlap and are separate from combat class.
+
+Greenmere and the Greenfold are the first playable area. A traveler can leave the fixed road, return to familiar landmarks, and experiment with the four combat identities in the training grounds. The settlement’s merchant shop and tavern establish layout and scale for later interiors and NPC work.
+
+Valedorn, Aurelion, Velastra the Mother of Magic, Emperor Arduin, Maelor Kell, and the Nine Shrines and Seals are retained as narrative reference points. The prototype adds no resolved story beats or new canon about them.
+
+Warrior plays around commitment and melee range. Ranger uses angle and shot placement. Magister alternates projectiles with an Energy-draining beam. Hierophant targets the ground, heals through committed Radiance, and controls space. Blade Dancer and Bastion retain mobility and defensive identities. Their mastery progression and authored skills are tracked on the [roadmap](DEVELOPMENT_ROADMAP.md).
+
+Use dark earthy materials, recognizable low-poly silhouettes, warmer lights near civilization, and saturated magic effects reserved for gameplay events. One unit equals one meter. Developed spaces remain handcrafted, and wilderness generation leaves protected footprints for roads, settlements, and progression landmarks. Seasonal effects are outside the foundation scope.

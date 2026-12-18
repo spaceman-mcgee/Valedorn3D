@@ -1,0 +1,7 @@
+# Character animation guide
+
+The shared humanoid scene is `scenes/player/player.tscn`. Its placeholder is approximately 1.8 m tall and has a rigid MainHand socket. Assign a GLB wrapper to **Visual → Body Model** to switch to an authored character. Keep the player capsule and movement components on the outer scene. Replacing the visual scene then preserves existing collisions and class behavior.
+
+Use a consistent Skeleton3D bone convention: `root`, `hips`, `spine`, `head`, paired arms and hands, and paired legs and feet. Add BoneAttachment3D nodes on matching hand and back bones in the GLB wrapper for equipment. In **Visual**, assign **Equipment Socket Path** relative to the wrapper and **Equipment Model** for its visual. Deforming clothes and armor must be skinned against the same skeleton and bind pose as the character. Hair, rigid accessories and shields can use separate socket scenes.
+
+Use in-place clips. **Animation Player Path** is relative to the imported wrapper and may play clips named `idle`, `walk`, `dodge`, `attack`, `charge`, `shield_hold`, and `channel`. An optional wrapper **Animation Tree Path** can target a configured state machine with matching state names. With a tree present, define transitions in the wrapper. Combo-specific state names, hurt/death clips, guard raise/lower, parry, and detailed locomotion blends are still planned. Damage occurs in the combat timeline even when animations are unavailable. Verify sword release against the damage frame in training before authoring final poses.

@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/settlements/cottage.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/world/greenmere.gd" id="2"]
+
+[node name="Greenmere" type="Node3D"]
+script = ExtResource("2")
+
+[node name="LanternRest" parent="." instance=ExtResource("1")]
+position = Vector3(-9, 0, -2)
+width = 7.2
+depth = 4.8
+building_name = "The Lantern's Rest"
+
+[node name="Merchant" parent="." instance=ExtResource("1")]
+position = Vector3(8, 0, -2)
+wall_color = Color(0.52, 0.49, 0.37, 1)
+roof_color = Color(0.31, 0.31, 0.21, 1)
+building_name = "Greenmere Goods"
+
+[node name="CottageNorth" parent="." instance=ExtResource("1")]
+position = Vector3(-10, 0, -13)
+width = 4.1
+
+[node name="CottageSouth" parent="." instance=ExtResource("1")]
+position = Vector3(10, 0, 11)
+roof_color = Color(0.42, 0.31, 0.26, 1)
+
+[node name="TavernDoor" type="Marker3D" parent="."]
+position = Vector3(-9, 0, 1.2)
+
+[node name="MarketPlot" type="Marker3D" parent="."]
+position = Vector3(8, 0, 2)
+
+[node name="LoggingYard" type="Marker3D" parent="."]
+position = Vector3(11, 0, -12)
+
+[node name="RoadToGreenfold" type="Marker3D" parent="."]
+position = Vector3(-2, 0, -19)

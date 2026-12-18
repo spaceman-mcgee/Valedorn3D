@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ValBiome3D" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/biome.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"greenfold"
+ground_color = Color(0.19, 0.27, 0.18, 1)
+roughness = 1.0
+vegetation_count = 19

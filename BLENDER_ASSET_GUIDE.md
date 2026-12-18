@@ -1,0 +1,10 @@
+# Blender asset guide
+
+1. Model in meters. Set Unit System to Metric and Unit Scale to 1.0. Use about 1.8 m for a humanoid. Place ground-contact origins at the feet or base. Use a deliberate grip origin for weapons.
+2. Apply object rotation and scale with **Object → Apply → Rotation & Scale** before rigging or export. In Godot, use +Y up and -Z forward. Verify orientation with an asymmetric marker in the wrapper scene. Name meshes and materials consistently, such as `greenmere_oak_large` and `wood_bark_warm`.
+3. In Blender use **File → Export → glTF 2.0** and choose **glTF Binary (.glb)**. Use **Selected Objects** for the intended asset. Keep **+Y Up**, include materials, and enable **Animations** for rigged assets. Keep source .blend files in a separate authoring directory or repository. The Godot runtime reads GLB directly.
+4. Put GLBs under `assets/environment/vegetation/`, `assets/environment/architecture/`, `assets/characters/`, or `assets/equipment/` as appropriate. Import the project, instance the GLB in a Godot wrapper scene, and edit the wrapper to set scale, collisions and attachment points.
+5. Test replacements before removing a placeholder. Keep collision shapes or a separate low-detail static collision mesh in the wrapper so a GLB reimport leaves physics properties intact. Put reusable material overrides on wrapper MeshInstance3D nodes, or use the imported scene's Advanced Import material remap for an externally saved `.tres`. Prefer a few rough, opaque materials shared across related models.
+6. Keep an optional lower-detail mesh for large objects as an authoring convention. Runtime distance/LOD policy for imported GLBs is still planned.
+
+For characters, assign the wrapper scene on **Player → Visual → Body Model** and follow the [animation guide](CHARACTER_ANIMATION_GUIDE.md). Test buildings inside `scenes/settlements/greenmere.tscn`, and keep the authored roadside and building mask aligned with the new footprint.

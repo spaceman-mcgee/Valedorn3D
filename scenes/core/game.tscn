@@ -4,16 +4,14 @@
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2"]
 [ext_resource type="Script" path="res://scripts/core/orbit_camera.gd" id="3"]
 
-[sub_resource type="BoxShape3D" id="GroundShape"]
-size = Vector3(128, 1, 128)
+[ext_resource type="Script" path="res://scripts/world/streamer.gd" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/settlements/greenmere.tscn" id="5"]
+[ext_resource type="Script" path="res://scripts/world/structure.gd" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/structures/woodland_shrine.tscn" id="7"]
 
-[sub_resource type="StandardMaterial3D" id="GroundMaterial"]
-albedo_color = Color(0.24, 0.31, 0.21, 1)
-roughness = 1.0
-
-[sub_resource type="BoxMesh" id="GroundMesh"]
-material = SubResource("GroundMaterial")
-size = Vector3(128, 1, 128)
+[ext_resource type="PackedScene" path="res://scenes/testing/training.tscn" id="8"]
+[ext_resource type="Script" path="res://scripts/core/hud.gd" id="9"]
+[ext_resource type="Script" path="res://scripts/core/game_clock.gd" id="10"]
 
 [sub_resource type="Environment" id="Environment"]
 background_mode = 1
@@ -27,15 +25,20 @@ tonemap_mode = 2
 script = ExtResource("1")
 
 [node name="World" type="Node3D" parent="."]
+script = ExtResource("4")
 
-[node name="Ground" type="StaticBody3D" parent="World"]
-position = Vector3(0, -0.5, 0)
+[node name="Chunks" type="Node3D" parent="World"]
 
-[node name="Collision" type="CollisionShape3D" parent="World/Ground"]
-shape = SubResource("GroundShape")
+[node name="Greenmere" parent="World" instance=ExtResource("5")]
 
-[node name="Mesh" type="MeshInstance3D" parent="World/Ground"]
-mesh = SubResource("GroundMesh")
+[node name="Landmarks" type="Node3D" parent="World"]
+
+[node name="Waystone" type="Marker3D" parent="World/Landmarks"]
+position = Vector3(-8, 0, -19)
+script = ExtResource("6")
+stable_id = &"greenmere_wayshrine"
+title = "Greenmere Wayshrine"
+scene = ExtResource("7")
 
 [node name="Player" parent="." instance=ExtResource("2")]
 position = Vector3(0, 0.1, 5)
@@ -54,3 +57,12 @@ rotation_degrees = Vector3(-48, -35, 0)
 light_color = Color(1, 0.87, 0.66, 1)
 light_energy = 1.18
 shadow_enabled = true
+
+
+[node name="Training" parent="." instance=ExtResource("8")]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("9")
+
+[node name="Clock" type="Node" parent="."]
+script = ExtResource("10")

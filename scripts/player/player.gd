@@ -38,3 +38,17 @@ func _physics_process(delta: float) -> void:
 	impulse = impulse.move_toward(Vector3.ZERO, 16.0 * delta)
 	move_and_slide()
 	$Visual.rotation.y = atan2(-facing.x, -facing.z)
+
+	var combat := $Combat as ValPlayerCombat3D
+	var mode := &"walk" if direction.length_squared() > 0.02 else &"idle"
+	if dodge_left > 0.0:
+		mode = &"dodge"
+	elif combat.guarding:
+		mode = &"shield_hold"
+	elif combat.charging:
+		mode = &"charge"
+	elif combat.beam_left > 0.0:
+		mode = &"channel"
+	elif combat.active_attack > 0.0:
+		mode = &"attack"
+	$Visual.show_state(mode)

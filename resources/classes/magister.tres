@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ValClassProfile3D" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/class_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"magister"
+label = "Magister"
+primary_cost = 5.0
+ability_cost = 28.0
+accent = Color(0.54, 0.84, 0.88, 1)

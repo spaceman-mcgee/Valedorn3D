@@ -2,18 +2,139 @@ extends Node3D
 
 @onready var player: ValPlayer3D = $Player
 @onready var camera: ValFixedCamera = $Camera
-@onready var world = $World
+@onready var world: ValWorld3D = $World
+@onready var combat: ValPlayerCombat3D = $Player/Combat
+@onready var training: ValTraining3D = $Training
+@onready var ui: ValHud3D = $HUD
+@onready var clock: ValClock3D = $Clock
+var discoveries := {}
+var progression := ValAdventureProgress3D.new()
+var status_message := ""
+var message_left := 0.0
+var starting_position := Vector3.ZERO
 
 func _enter_tree() -> void:
 	for binding in [["move_left", KEY_A], ["move_right", KEY_D], ["move_forward", KEY_W],
-			["move_back", KEY_S], ["dodge", KEY_SPACE]]:
-		if not InputMap.has_action(binding[0]):
-			InputMap.add_action(binding[0])
-			var event := InputEventKey.new()
-			event.physical_keycode = binding[1]
-			InputMap.action_add_event(binding[0], event)
+			["move_back", KEY_S], ["dodge", KEY_SPACE], ["ability", KEY_1], ["interact", KEY_E],
+			["journal", KEY_J], ["save", KEY_F6], ["restore", KEY_F9], ["refill", KEY_R]]:
+		var event := InputEventKey.new()
+		event.physical_keycode = binding[1]
+		_register(binding[0], event)
+	for binding in [["attack", MOUSE_BUTTON_LEFT], ["attack_alt", MOUSE_BUTTON_RIGHT]]:
+		var event := InputEventMouseButton.new()
+		event.button_index = binding[1]
+		_register(binding[0], event)
+
+func _register(action: String, event: InputEvent) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action)
+		InputMap.action_add_event(action, event)
 
 func _ready() -> void:
+	starting_position = player.global_position
 	player.view = camera
 	camera.target = player
+	world.target = player
+	world.update_at(player.global_position)
 	camera.snap()
+	training.bind(player)
+	ui.journal_button.pressed.connect(_open_journal)
+	ui.journal.visibility_changed.connect(func(): get_tree().paused = ui.journal.visible)
+
+func _exit_tree() -> void:
+	get_tree().paused = false
+
+func _process(delta: float) -> void:
+	if combat.health <= 0.0:
+		var point := Vector3(0, 0.15, 26.0) if training.active else starting_position
+		_place_player(point)
+		combat.refill()
+		_notify("You were returned to safety.")
+	message_left = maxf(0.0, message_left - delta)
+	ui.health_bar.set_resource(combat.health, combat.max_health)
+	ui.energy_bar.set_resource(combat.energy.current, combat.energy.maximum)
+	ui.xp_bar.set_resource(progression.experience, progression.required())
+	ui.level_label.text = "Level %d   ·   %d / %d XP" % [progression.level, progression.experience, progression.required()]
+	var hour := int(clock.minutes / 60)
+	ui.status.text = "%s  ·  Day %d  %02d:%02d%s" % [
+		String(combat.specialization if not combat.specialization.is_empty() else combat.class_id).replace("_", " ").capitalize(),
+		clock.day, hour, clock.minutes % 60, "  ·  Training" if training.active else ""]
+	if message_left > 0.0:
+		ui.hint.text = status_message
+	elif training.active:
+		ui.hint.text = "Walk onto a class or specialization pad  ·  LMB attack  ·  RMB charge  ·  1 ability  ·  R refill"
+	elif _nearby_landmark() != null:
+		ui.hint.text = "E  Discover %s" % _nearby_landmark().title
+	else:
+		ui.hint.text = "WASD Move  ·  Space Dodge  ·  J Journal  ·  F6 Save  ·  F9 Load"
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_echo():
+		return
+	if event.is_action_pressed("interact") and not training.active:
+		var marker := _nearby_landmark()
+		if marker != null:
+			discoveries[String(marker.stable_id)] = marker.title
+			progression.gain(ValAdventureProgress3D.DISCOVERY_XP)
+			_notify("Discovered %s  ·  +%d XP" % [marker.title, ValAdventureProgress3D.DISCOVERY_XP])
+	elif event.is_action_pressed("journal"):
+		_open_journal()
+	elif event.is_action_pressed("save"):
+		_notify("Adventure saved." if save_game() == OK else "Saving is unavailable here.")
+	elif event.is_action_pressed("restore"):
+		_notify("Adventure restored." if load_game() else "No compatible adventure to restore.")
+	elif event.is_action_pressed("refill") and training.active:
+		combat.refill()
+
+func _nearby_landmark() -> ValStructure3D:
+	for marker: ValStructure3D in world.landmarks.values():
+		if not discoveries.has(String(marker.stable_id)) and player.global_position.distance_to(marker.global_position) < 3.0:
+			if ValTargeting3D.visible(player.global_position, marker.global_position, get_world_3d().direct_space_state):
+				return marker
+	return null
+
+func _open_journal() -> void:
+	ui.display_journal(discoveries)
+
+func _notify(message: String) -> void:
+	status_message = message
+	message_left = 3.0
+
+func _place_player(point: Vector3) -> void:
+	world.update_at(point)
+	player.global_position = point
+	player.velocity = Vector3.ZERO
+	camera.snap()
+
+func save_game(path := ValSave3D.FILE) -> Error:
+	if training.active or (OS.is_debug_build() and ValTraining3D.FIELD.has_point(Vector2(player.position.x, player.position.z))):
+		return ERR_UNAVAILABLE
+	return ValSave3D.write({"class_id": combat.class_id, "health": combat.health, "energy": combat.energy.current,
+		"clock": clock.elapsed_days, "discoveries": discoveries, "world_seed": world.seed_value,
+		"level": progression.level, "experience": progression.experience,
+		"generator_version": ValGeography3D.VERSION, "position": player.global_position}, path)
+
+func load_game(path := ValSave3D.FILE) -> bool:
+	if training.active:
+		return false
+	var saved := ValSave3D.read(path)
+	if saved.get("world_seed") != world.seed_value or saved.get("generator_version") != ValGeography3D.VERSION:
+		return false
+	var point: Variant = saved.get("position")
+	if not point is Vector3 or not point.is_finite() or maxf(absf(point.x), absf(point.z)) >= 95.0 \
+			or (OS.is_debug_build() and ValTraining3D.FIELD.has_point(Vector2(point.x, point.z))):
+		return false
+	var records: Variant = saved.get("discoveries")
+	if not records is Dictionary or not records.values().all(func(title): return title is String):
+		return false
+	discoveries = records
+	progression.load_values(saved)
+	clock.elapsed_days = maxf(0.0, saved.get("clock", 0.25))
+	var class_id: StringName = saved.get("class_id", &"warrior")
+	combat.class_id = class_id if class_id in ValPlayerCombat3D.CLASSES else &"warrior"
+	combat.refill()
+	combat.health = clampf(saved.get("health", combat.max_health), 1.0, combat.max_health)
+	combat.energy.current = saved.get("energy", combat.energy.maximum)
+	combat.discard_projectiles()
+	_place_player(point)
+	return true
