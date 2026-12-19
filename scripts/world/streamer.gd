@@ -5,6 +5,11 @@ const SHRINE := preload("res://scenes/structures/woodland_shrine.tscn")
 const WIDTH := ValGeography3D.CHUNK_SIZE
 @export var seed_value := 42017
 @export_range(1, 3) var preload_distance := 1
+@export var geography_script: GDScript = preload("res://scripts/world/geography.gd")
+@export_range(0.0, 2.0) var elevation_amplitude := 1.0
+@export var terrain_style: ValTerrainStyle3D = ValTerrainStyle3D.new()
+@export var terrain_stamps: Array[ValTerrainStamp3D] = []
+@export var spawn_optional_shrines := true
 @export var backend: GDScript = preload("res://scripts/world/mesh_terrain.gd")
 @export var biomes: Array[ValBiome3D] = [
 	preload("res://resources/world/grassland.tres"), preload("res://resources/world/greenfold.tres"),
@@ -18,8 +23,11 @@ var target: Node3D
 var landmarks := {}
 
 func _ready() -> void:
-	map = ValGeography3D.new(seed_value)
+	map = geography_script.new(seed_value)
+	map.elevation_amplitude = elevation_amplitude
+	map.stamps = terrain_stamps
 	terrain = backend.new()
+	terrain.configure(terrain_style)
 	for marker: ValStructure3D in $Landmarks.get_children():
 		if marker.scene != null and marker.eligible(seed_value, false):
 			var structure := marker.scene.instantiate() as Node3D
@@ -59,8 +67,9 @@ func build(cell: Vector2i) -> void:
 	$Chunks.add_child(chunk)
 	chunks[cell] = chunk
 	terrain.build(chunk, origin, map, biomes)
+	if spawn_optional_shrines:
+		_place_structure(chunk, origin, cell)
 	_place_props(chunk, origin, cell)
-	_place_structure(chunk, origin, cell)
 	_place_boundary(chunk, origin, cell)
 	generation_peak_ms = maxf(generation_peak_ms, (Time.get_ticks_usec() - started) / 1000.0)
 
@@ -72,12 +81,12 @@ func _place_props(chunk: Node3D, origin: Vector2, cell: Vector2i) -> void:
 	for index in biome.vegetation_count:
 		var local := Vector2(rng.randf_range(1.5, WIDTH - 1.5), rng.randf_range(1.5, WIDTH - 1.5))
 		var point := origin + local
-		if map.protected(point) or map.slope_at(point) > biome.maximum_prop_slope:
+		if map.protected(point) or map.slope_at(point) > biome.maximum_prop_slope or _near_landmark(point):
 			continue
 		if placed.any(func(previous: Vector2) -> bool: return previous.distance_to(local) < biome.minimum_spacing):
 			continue
 		placed.append(local)
-		var base := Vector3(local.x, map.height_at(point), local.y)
+		var base := Vector3(local.x, terrain.surface_height(map, point), local.y)
 		if biome.id == &"rocky" or index % 5 == 0:
 			var rock := SphereMesh.new()
 			rock.radius = 0.65
@@ -110,7 +119,7 @@ func _place_structure(chunk: Node3D, origin: Vector2, cell: Vector2i) -> void:
 			or map.slope_at(point) > 0.12 or not map.biome_index(point) in marker.allowed_biomes:
 		marker.free()
 		return
-	marker.position = Vector3(local.x, map.height_at(point), local.y)
+	marker.position = Vector3(local.x, terrain.surface_height(map, point), local.y)
 	chunk.add_child(marker)
 	marker.add_child(SHRINE.instantiate())
 	landmarks[marker.stable_id] = marker
@@ -125,4 +134,25 @@ func _place_boundary(chunk: Node3D, origin: Vector2, cell: Vector2i) -> void:
 			var point := Vector2(0.9 if side.x < 0 else WIDTH - 0.9, index) if side.x != 0 				else Vector2(index, 0.9 if side.y < 0 else WIDTH - 0.9)
 			var size := Vector3(1.9, 2.8, 4.0) if side.x != 0 else Vector3(4.0, 2.8, 1.9)
 			var color := Color("#494c46").lightened((index % 3) * 0.035)
-			ValPropFactory3D.box(chunk, size, Vector3(point.x, map.height_at(origin + point) + 0.8, point.y), color)
+			ValPropFactory3D.box(chunk, size, Vector3(point.x, terrain.surface_height(map, origin + point) + 0.8, point.y), color)
+
+
+func _near_landmark(point: Vector2) -> bool:
+	for marker: ValStructure3D in landmarks.values():
+		var position_2d := Vector2(marker.global_position.x, marker.global_position.z)
+		if position_2d.distance_to(point) < marker.footprint_radius + 0.75:
+			return true
+	return false
+
+func rebuild_surface() -> void:
+	for chunk: Node3D in chunks.values():
+		for marker in chunk.get_children():
+			if marker is ValStructure3D:
+				landmarks.erase(marker.stable_id)
+		$Chunks.remove_child(chunk)
+		chunk.queue_free()
+	chunks.clear()
+	last_center = Vector2i(999, 999)
+	map.elevation_amplitude = elevation_amplitude
+	terrain.configure(terrain_style)
+	update_at(target.global_position)

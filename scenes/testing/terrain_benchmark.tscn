@@ -1,0 +1,89 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/benchmark.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/world/streamer.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/world/benchmark_geography.gd" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="4"]
+[ext_resource type="Script" path="res://scripts/core/orbit_camera.gd" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/settlements/cottage.tscn" id="6"]
+[ext_resource type="Script" path="res://scripts/world/terrain_stamp.gd" id="7"]
+[ext_resource type="Script" path="res://scripts/world/benchmark_cave.gd" id="8"]
+[ext_resource type="Script" path="res://scripts/world/terrain_style.gd" id="9"]
+
+[sub_resource type="Resource" id="Style"]
+script = ExtResource("9")
+
+[sub_resource type="Resource" id="CottagePlot"]
+script = ExtResource("7")
+center = Vector2(-10, -18)
+radius = Vector2(9, 7)
+flatten = true
+paint = true
+color = Color(0.42, 0.39, 0.29, 1)
+
+[sub_resource type="Resource" id="CaveApproach"]
+script = ExtResource("7")
+center = Vector2(11, -45)
+radius = Vector2(8, 9)
+flatten = true
+elevation = -0.4
+paint = true
+color = Color(0.34, 0.35, 0.3, 1)
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 1
+background_color = Color(0.21, 0.27, 0.27, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.66, 0.74, 0.79, 1)
+ambient_light_energy = 0.58
+fog_enabled = true
+fog_light_color = Color(0.39, 0.46, 0.43, 1)
+fog_density = 0.009
+
+[node name="TerrainBenchmark" type="Node3D"]
+script = ExtResource("1")
+
+[node name="World" type="Node3D" parent="."]
+script = ExtResource("2")
+geography_script = ExtResource("3")
+terrain_style = SubResource("Style")
+terrain_stamps = Array[ExtResource("7")]([SubResource("CottagePlot"), SubResource("CaveApproach")])
+spawn_optional_shrines = false
+
+[node name="Chunks" type="Node3D" parent="World"]
+
+[node name="Landmarks" type="Node3D" parent="World"]
+
+[node name="Cottage" parent="." groups=["benchmark_ground_anchor"] instance=ExtResource("6")]
+position = Vector3(-10, 0, -18)
+
+[node name="Cave" type="Node3D" parent="." groups=["benchmark_ground_anchor"]]
+position = Vector3(11, -0.4, -45)
+script = ExtResource("8")
+
+[node name="Player" parent="." instance=ExtResource("4")]
+position = Vector3(0, 0.2, 8)
+
+[node name="Camera" type="Camera3D" parent="."]
+projection = 1
+current = true
+size = 18.0
+script = ExtResource("5")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-45, -39, 0)
+light_color = Color(1, 0.86, 0.66, 1)
+light_energy = 1.14
+shadow_enabled = true
+
+[node name="Overlay" type="CanvasLayer" parent="."]
+
+[node name="Readout" type="Label" parent="Overlay"]
+offset_left = 20.0
+offset_top = 14.0
+theme_override_colors/font_shadow_color = Color(0.026, 0.031, 0.022, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2

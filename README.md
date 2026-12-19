@@ -21,11 +21,16 @@ The entry point is `scenes/core/game.tscn`. The validated development branch is 
 - [Feature parity](FEATURE_PARITY.md)
 - [Development roadmap](DEVELOPMENT_ROADMAP.md)
 
+## Terrain art benchmark
+
+Open `scenes/testing/terrain_benchmark.tscn` and press **F6** to run that scene. Walk the dirt road past the cottage and cave to the mountain pass. Press **1–3** to compare vertex spacing and **F** to switch between flat and smooth shading. [Terrain palette, sculpting and camera controls](WORLD_BUILDING_GUIDE.md#terrain-art-benchmark)
+
 ## Automated checks
 
 ```sh
 godot --headless --editor --import --quit
 godot --headless --quit-after 40
 godot --headless --script tests/world_smoke.gd
+godot --headless --script tests/terrain_benchmark.gd
 godot --headless --script tests/combat_smoke.gd
 ```
