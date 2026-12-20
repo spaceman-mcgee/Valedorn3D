@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/combat/class_profile.gd" id="1"]
 
+[ext_resource type="Resource" path="res://resources/equipment/starter_sword.tres" id="2"]
+
 [resource]
 script = ExtResource("1")
 id = &"warrior"
@@ -9,3 +11,4 @@ label = "Warrior"
 primary_cost = 4.0
 ability_cost = 28.0
 accent = Color(0.91, 0.78, 0.57, 1)
+starting_weapon = ExtResource("2")

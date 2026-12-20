@@ -19,6 +19,7 @@ func _ready() -> void:
 		set_physics_process(false)
 		return
 	_sign("Training grounds", Vector3(0, 0.95, 24.5))
+	_sign("Warrior equipment  ·  T to equip or stow", Vector3(-7, 1.15, 35.0))
 	for index in ValPlayerCombat3D.CLASSES.size():
 		var point := Vector3(-6.0 + index * 4.0, 0.03, 28)
 		ValPropFactory3D.box(self, Vector3(2.6, 0.08, 2.1), point, Color(PAD_COLORS[index]), false)
@@ -58,6 +59,7 @@ func _physics_process(_delta: float) -> void:
 		combat.discard_projectiles()
 		combat.class_id = ValPlayerCombat3D.CLASSES[pad]
 		combat.specialization = &""
+		_equip_training_default()
 		combat.refill()
 	last_pad = pad
 	var spec := _pad_at(point, 33.0, -4.0, 3)
@@ -65,6 +67,7 @@ func _physics_process(_delta: float) -> void:
 		combat.discard_projectiles()
 		combat.class_id = &"warrior"
 		combat.specialization = MODES[spec]
+		_equip_training_default()
 		combat.refill()
 	specialization_pad = spec
 
@@ -80,7 +83,7 @@ func _enter_training() -> void:
 	if not snapshot.is_empty() or not OS.is_debug_build():
 		return
 	snapshot = {"class_id": combat.class_id, "specialization": combat.specialization,
-		"health": combat.health, "energy": combat.energy.current, "combat": combat.energy.combat_remaining,
+		"weapon": combat.equipment.equipped_id(), "health": combat.health, "energy": combat.energy.current, "combat": combat.energy.combat_remaining,
 		"delay": combat.energy.regen_delay_remaining, "recovery": combat.recovery}
 	combat.training = true
 	combat.discard_projectiles()
@@ -91,6 +94,7 @@ func _leave_training() -> void:
 	combat.discard_projectiles()
 	combat.class_id = snapshot.class_id
 	combat.specialization = snapshot.specialization
+	combat.equipment.equip(snapshot.weapon)
 	combat.health = snapshot.health
 	combat.energy.current = snapshot.energy
 	combat.energy.combat_remaining = snapshot.combat
@@ -108,3 +112,16 @@ func _sign(title: String, point: Vector3) -> void:
 	label.pixel_size = 0.010
 	label.billboard = 1
 	add_child(label)
+
+func _equip_training_default() -> void:
+	if combat.profile.starting_weapon != null:
+		combat.equipment.equip(combat.profile.starting_weapon.id)
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if not active or key == null or not key.pressed or key.echo or key.physical_keycode != KEY_T:
+		return
+	var starter := combat.profile.starting_weapon
+	if starter != null:
+		combat.equipment.equip(&"" if combat.equipment.equipped_id() != &"" else starter.id)
+		get_viewport().set_input_as_handled()

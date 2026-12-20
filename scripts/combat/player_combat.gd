@@ -18,7 +18,11 @@ const PROFILES := {
 @export var warrior_combo_costs := Vector3(4, 4, 6)
 @export var max_health := 100.0
 var health := 100.0
-var class_id := &"warrior"
+var class_id := &"warrior":
+	set(value):
+		class_id = value
+		if equipment != null:
+			equipment.use_class(profile)
 var profile: ValClassProfile3D:
 	get: return PROFILES[class_id]
 var specialization := &""
@@ -34,16 +38,20 @@ var beam_left := 0.0
 var beam_tick := 0.0
 var active_attack := 0.0
 var attack_elapsed := 0.0
+var attack_duration := 0.28
 var attack_direction := Vector3.FORWARD
 var attack_power := 0.0
 var attack_reach := 0.0
 var avatar: ValPlayer3D
 var energy: ValEnergy
+var equipment: ValPlayerEquipment3D
 var spawn := Vector3.ZERO
 
 func _ready() -> void:
 	avatar = get_parent() as ValPlayer3D
 	energy = avatar.get_node("Energy")
+	equipment = avatar.get_node("Equipment")
+	equipment.use_class(profile)
 	health = max_health
 	spawn = avatar.global_position
 
@@ -91,7 +99,7 @@ func _cancel_actions() -> void:
 	beam_left = 0.0
 	active_attack = 0.0
 	avatar.movement_multiplier = 1.0
-	avatar.get_node("Visual/MainHand").rotation.y = 0.0
+	avatar.get_node("Visual").set_weapon_swing(0.0)
 
 func _commit(cost: float) -> bool:
 	return recovery <= 0.0 and active_attack <= 0.0 and beam_left <= 0.0 and not charging \
@@ -107,7 +115,12 @@ func primary() -> bool:
 		&"warrior":
 			combo = next_combo
 			combo_left = 0.93
-			_swing([12.0, 15.0, 22.0][combo], 2.0 + combo * 0.18)
+			var weapon := equipment.active_weapon
+			var base_damage := weapon.base_damage if weapon != null else 12.0
+			var reach := weapon.attack_reach if weapon != null else 2.0
+			var rate := weapon.attack_speed_multiplier if weapon != null else 1.0
+			recovery /= rate
+			_swing(base_damage + [0.0, 3.0, 10.0][combo], reach + combo * 0.18, rate)
 		&"ranger": _fire(avatar.facing, 16.0, 25.0)
 		&"magister": _fire(avatar.facing, 16.0, 18.0)
 		&"hierophant":
@@ -168,10 +181,11 @@ func ability() -> bool:
 		&"magister": _fire(avatar.facing, 31.0, 14.0, 2.4)
 	return true
 
-func _swing(damage: float, reach: float) -> void:
+func _swing(damage: float, reach: float, rate := 1.0) -> void:
 	attack_direction = avatar.facing
 	attack_elapsed = 0.0
-	active_attack = 0.28
+	attack_duration = 0.28 / rate
+	active_attack = attack_duration
 	attack_power = damage
 	attack_reach = reach
 	avatar.movement_multiplier = 0.6
@@ -182,8 +196,9 @@ func _update_attack(delta: float) -> void:
 	var previous := attack_elapsed
 	attack_elapsed += delta
 	active_attack = maxf(0.0, active_attack - delta)
-	avatar.get_node("Visual/MainHand").rotation.y = lerpf(-1.15, 1.15, clampf(attack_elapsed / 0.28, 0.0, 1.0))
-	if previous < 0.12 and attack_elapsed >= 0.12:
+	avatar.get_node("Visual").set_weapon_swing(lerpf(-1.15, 1.15, clampf(attack_elapsed / attack_duration, 0.0, 1.0)))
+	var hit_time := 0.12 * (attack_duration / 0.28)
+	if previous < hit_time and attack_elapsed >= hit_time:
 		ValTargeting3D.strike(avatar, avatar.global_position, attack_reach, attack_power,
 			attack_direction, 0.28, 3.0)
 		_effect(avatar.global_position + attack_direction * 0.75, attack_reach * 0.52)

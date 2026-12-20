@@ -111,6 +111,7 @@ func save_game(path := ValSave3D.FILE) -> Error:
 		return ERR_UNAVAILABLE
 	return ValSave3D.write({"class_id": combat.class_id, "health": combat.health, "energy": combat.energy.current,
 		"clock": clock.elapsed_days, "discoveries": discoveries, "world_seed": world.seed_value,
+		"equipped_weapon": combat.equipment.equipped_id(),
 		"level": progression.level, "experience": progression.experience,
 		"generator_version": ValGeography3D.VERSION, "position": player.global_position}, path)
 
@@ -132,6 +133,11 @@ func load_game(path := ValSave3D.FILE) -> bool:
 	clock.elapsed_days = maxf(0.0, saved.get("clock", 0.25))
 	var class_id: StringName = saved.get("class_id", &"warrior")
 	combat.class_id = class_id if class_id in ValPlayerCombat3D.CLASSES else &"warrior"
+	var starter := combat.profile.starting_weapon
+	var default_weapon := starter.id if starter != null else &""
+	var saved_weapon: Variant = saved.get("equipped_weapon", default_weapon)
+	if not (saved_weapon is StringName or saved_weapon is String) or not combat.equipment.equip(StringName(saved_weapon)):
+		combat.equipment.equip(default_weapon)
 	combat.refill()
 	combat.health = clampf(saved.get("health", combat.max_health), 1.0, combat.max_health)
 	combat.energy.current = saved.get("energy", combat.energy.maximum)

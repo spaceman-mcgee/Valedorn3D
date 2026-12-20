@@ -8,3 +8,5 @@
 6. Keep an optional lower-detail mesh for large objects as an authoring convention. Runtime distance/LOD policy for imported GLBs is still planned.
 
 For characters, assign the wrapper scene on **Player → Visual → Body Model** and follow the [animation guide](CHARACTER_ANIMATION_GUIDE.md). Test buildings inside `scenes/settlements/greenmere.tscn`, and keep the authored roadside and building mask aligned with the new footprint.
+
+See the [weapon asset guide](WEAPON_ASSET_GUIDE.md) for grip alignment, weapon definitions and icon rendering.

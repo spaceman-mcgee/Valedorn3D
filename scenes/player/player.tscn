@@ -7,6 +7,9 @@
 
 [ext_resource type="Script" path="res://scripts/player/character_model.gd" id="4"]
 
+[ext_resource type="Script" path="res://scripts/equipment/player_equipment.gd" id="5"]
+[ext_resource type="Resource" path="res://resources/equipment/starter_sword.tres" id="6"]
+
 [sub_resource type="CapsuleShape3D" id="Capsule"]
 radius = 0.32
 height = 1.8
@@ -67,6 +70,10 @@ mesh = SubResource("Blade")
 
 [node name="Energy" type="Node" parent="."]
 script = ExtResource("2")
+
+[node name="Equipment" type="Node" parent="."]
+script = ExtResource("5")
+available_weapons = [ExtResource("6")]
 
 [node name="Combat" type="Node" parent="."]
 script = ExtResource("3")

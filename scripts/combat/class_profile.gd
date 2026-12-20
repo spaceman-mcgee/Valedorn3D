@@ -8,3 +8,5 @@ extends Resource
 @export var windup_cost := 7.0
 @export var charge_cost := 14.0
 @export var ability_cost := 28.0
+
+@export var starting_weapon: ValWeaponDefinition3D
