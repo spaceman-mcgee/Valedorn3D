@@ -17,3 +17,7 @@
 | Equipment, loot and economy | 2D data and behavior were reviewed for later migration. Inventory, equipment state, three denominations, Fateknot appraisal, bank and trader UI remain unported. |
 | Training | Implemented debug-only physical class and Warrior specialization pads, targets and refill. Wisp and equipment controls remain planned. |
 | Save and game clock | Versioned separate 3D slot, backup recovery and game-clock persistence implemented. Schema coverage grows with playable systems. 2D migration is planned. |
+
+## Interface foundation
+
+The themed 3D HUD uses live resource meters. A paused character screen shows the actual starter item and the live 3D loadout in an isolated preview. The themed journal presents persistent discoveries. General inventory stacks, Fortune, currency, status UI, quests and tracking await their gameplay sources. The shared visual wrapper supports body replacement, rigid attachment and validated compatible skin binding, with final Blender fits and appearance customization pending.

@@ -34,3 +34,7 @@ godot --headless --script tests/world_smoke.gd
 godot --headless --script tests/terrain_benchmark.gd
 godot --headless --script tests/combat_smoke.gd
 ```
+
+## Character interface
+
+Press **I** for Inventory, **J** for the discoveries Journal and **Esc** to return to play. Drag the model to orbit, scroll to inspect, and use **Reset view** for full-body framing. [UI architecture](UI_ARCHITECTURE.md) · [Character visuals](CHARACTER_VISUAL_GUIDE.md) · [UI style](UI_STYLE_GUIDE.md)

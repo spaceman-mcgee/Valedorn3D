@@ -9,3 +9,7 @@ Valedorn, Aurelion, Velastra the Mother of Magic, Emperor Arduin, Maelor Kell, a
 Warrior plays around commitment and melee range. Ranger uses angle and shot placement. Magister alternates projectiles with an Energy-draining beam. Hierophant targets the ground, heals through committed Radiance, and controls space. Blade Dancer and Bastion retain mobility and defensive identities. Their mastery progression and authored skills are tracked on the [roadmap](DEVELOPMENT_ROADMAP.md).
 
 Use dark earthy materials, recognizable low-poly silhouettes, warmer lights near civilization, and saturated magic effects reserved for gameplay events. One unit equals one meter. Developed spaces remain handcrafted, and wilderness generation leaves protected footprints for roads, settlements, and progression landmarks. Seasonal effects are outside the foundation scope.
+
+## Interface direction
+
+Valedorn uses an obsidian and charcoal interface with antique bronze borders, muted gold selection, ivory text, and parchment document accents. Cinzel marks chapter, class and menu titles. Source Sans 3 is the readable body face. The character screen centers the player's actual model and equipped gear. See the [UI style guide](UI_STYLE_GUIDE.md).

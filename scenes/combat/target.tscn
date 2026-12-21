@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/combat/target.gd" id="1"]
 
+[ext_resource type="FontFile" path="res://assets/ui/fonts/SourceSans3.ttf" id="2"]
+
 [sub_resource type="CapsuleShape3D" id="Shape"]
 radius = 0.39
 height = 1.6
@@ -35,3 +37,8 @@ position = Vector3(0, 1.9, 0)
 text = "90 / 90"
 billboard = 1
 pixel_size = 0.008
+font = ExtResource("2")
+modulate = Color(0.89, 0.86, 0.80, 1)
+outline_modulate = Color(0.09, 0.11, 0.10, 1)
+font_size = 30
+outline_size = 5

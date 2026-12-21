@@ -10,3 +10,5 @@
 For characters, assign the wrapper scene on **Player → Visual → Body Model** and follow the [animation guide](CHARACTER_ANIMATION_GUIDE.md). Test buildings inside `scenes/settlements/greenmere.tscn`, and keep the authored roadside and building mask aligned with the new footprint.
 
 See the [weapon asset guide](WEAPON_ASSET_GUIDE.md) for grip alignment, weapon definitions and icon rendering.
+
+For the shared body wrapper used by gameplay and inventory, see [Character visual guide](CHARACTER_VISUAL_GUIDE.md). For rigid fits, skin binding, masking, and icons, see [Equipment asset guide](EQUIPMENT_ASSET_GUIDE.md).

@@ -16,7 +16,7 @@ var starting_position := Vector3.ZERO
 func _enter_tree() -> void:
 	for binding in [["move_left", KEY_A], ["move_right", KEY_D], ["move_forward", KEY_W],
 			["move_back", KEY_S], ["dodge", KEY_SPACE], ["ability", KEY_1], ["interact", KEY_E],
-			["journal", KEY_J], ["save", KEY_F6], ["restore", KEY_F9], ["refill", KEY_R]]:
+			["journal", KEY_J], ["inventory", KEY_I], ["save", KEY_F6], ["restore", KEY_F9], ["refill", KEY_R]]:
 		var event := InputEventKey.new()
 		event.physical_keycode = binding[1]
 		_register(binding[0], event)
@@ -38,8 +38,7 @@ func _ready() -> void:
 	world.update_at(player.global_position)
 	camera.snap()
 	training.bind(player)
-	ui.journal_button.pressed.connect(_open_journal)
-	ui.journal.visibility_changed.connect(func(): get_tree().paused = ui.journal.visible)
+	ui.bind_actor(combat, discoveries)
 
 func _exit_tree() -> void:
 	get_tree().paused = false
@@ -51,8 +50,7 @@ func _process(delta: float) -> void:
 		combat.refill()
 		_notify("You were returned to safety.")
 	message_left = maxf(0.0, message_left - delta)
-	ui.health_bar.set_resource(combat.health, combat.max_health)
-	ui.energy_bar.set_resource(combat.energy.current, combat.energy.maximum)
+	ui.display_resources(combat.health, combat.max_health, combat.energy.current, combat.energy.maximum)
 	ui.xp_bar.set_resource(progression.experience, progression.required())
 	ui.level_label.text = "Level %d   ·   %d / %d XP" % [progression.level, progression.experience, progression.required()]
 	var hour := int(clock.minutes / 60)
@@ -66,7 +64,7 @@ func _process(delta: float) -> void:
 	elif _nearby_landmark() != null:
 		ui.hint.text = "E  Discover %s" % _nearby_landmark().title
 	else:
-		ui.hint.text = "WASD Move  ·  Space Dodge  ·  J Journal  ·  F6 Save  ·  F9 Load"
+		ui.hint.text = "WASD Move  ·  Space Dodge  ·  I Inventory  ·  J Journal  ·  F6 Save  ·  F9 Load"
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_echo():
@@ -77,8 +75,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			discoveries[String(marker.stable_id)] = marker.title
 			progression.gain(ValAdventureProgress3D.DISCOVERY_XP)
 			_notify("Discovered %s  ·  +%d XP" % [marker.title, ValAdventureProgress3D.DISCOVERY_XP])
-	elif event.is_action_pressed("journal"):
-		_open_journal()
 	elif event.is_action_pressed("save"):
 		_notify("Adventure saved." if save_game() == OK else "Saving is unavailable here.")
 	elif event.is_action_pressed("restore"):
@@ -92,9 +88,6 @@ func _nearby_landmark() -> ValStructure3D:
 			if ValTargeting3D.visible(player.global_position, marker.global_position, get_world_3d().direct_space_state):
 				return marker
 	return null
-
-func _open_journal() -> void:
-	ui.display_journal(discoveries)
 
 func _notify(message: String) -> void:
 	status_message = message
@@ -129,6 +122,7 @@ func load_game(path := ValSave3D.FILE) -> bool:
 	if not records is Dictionary or not records.values().all(func(title): return title is String):
 		return false
 	discoveries = records
+	ui.bind_actor(combat, discoveries)
 	progression.load_values(saved)
 	clock.elapsed_days = maxf(0.0, saved.get("clock", 0.25))
 	var class_id: StringName = saved.get("class_id", &"warrior")

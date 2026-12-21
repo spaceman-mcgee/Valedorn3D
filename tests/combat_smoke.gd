@@ -115,9 +115,10 @@ func run() -> void:
 	if not game.load_game(path) or game.discoveries.size() != 1 or not player.global_position.is_equal_approx(saved_position):
 		fail("Save round trip did not restore discoveries and position")
 		return
-	var index := ValResourceBar.index_for(35, 100)
-	if index != 65 or not game.ui.health_bar.art.has_valid_layout(game.ui.health_bar.sheet):
-		fail("Authored HUD frame mapping or art import failed")
+	await process_frame
+	await process_frame
+	if not is_equal_approx(game.ui.health_bar.fraction, combat.health / combat.max_health):
+		fail("HUD meter did not reflect the current resource")
 		return
 	print("PASS combat smoke. Sword, bow, multishot, beam, Radiance, parry, training isolation, save and HUD")
 	quit()

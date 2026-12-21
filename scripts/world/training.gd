@@ -90,6 +90,7 @@ func _enter_training() -> void:
 	combat.refill()
 
 func _leave_training() -> void:
+	combat.equipment.set_training_layer(null)
 	combat.refill()
 	combat.discard_projectiles()
 	combat.class_id = snapshot.class_id
