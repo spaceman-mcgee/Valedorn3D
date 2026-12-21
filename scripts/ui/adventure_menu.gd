@@ -10,7 +10,7 @@ var combat: ValPlayerCombat3D
 var source: ValCharacterModel3D
 var preview: ValCharacterPreview
 var character: HBoxContainer
-var journal: HBoxContainer
+var journal: ValChronicleView
 var tabs: Array[Button] = []
 var class_title: Label
 var equipped_label: Label
@@ -20,11 +20,8 @@ var item_kind: Label
 var item_description: Label
 var item_action: Button
 var item_slot: Button
-var discoveries := {}
-var selected_discovery := ""
-var journal_list: VBoxContainer
-var entry_title: Label
-var entry_body: Label
+var entry_title: Label:
+	get: return journal.heading
 var armor_slot: Label
 var training_buttons: HBoxContainer
 var current_page := 0
@@ -153,27 +150,15 @@ func _build_character(frame: VBoxContainer) -> void:
 	training_buttons.add_child(ValUIStyle.button("Preview skin tone", _preview_skin))
 
 func _build_journal(frame: VBoxContainer) -> void:
-	journal = HBoxContainer.new()
-	journal.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	journal = ValChronicleView.new()
 	frame.add_child(journal)
-	var list := _column(journal, 0.54)
-	list.add_child(ValUIStyle.label("Discoveries", &"Section"))
-	journal_list = _scroll(list)
-	var right := _column(journal)
-	var details := _scroll(right)
-	entry_title = ValUIStyle.label("", &"Heading")
-	entry_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	details.add_child(entry_title)
-	entry_body = ValUIStyle.label("", &"Muted")
-	entry_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	details.add_child(entry_body)
 
 func show_page(page: int) -> void:
 	current_page = page
 	if page != 0 and temporary_skin:
 		preview.model.set_skin_tint(source.appearance.skin_color, false)
 		temporary_skin = false
-	title.text = "Character" if page == 0 else "Adventurer’s Journal"
+	title.text = "Character" if page == 0 else "Journal  ·  The Adventurer’s Chronicle"
 	character.visible = page == 0
 	journal.visible = page == 1
 	for index in tabs.size():
@@ -182,7 +167,7 @@ func show_page(page: int) -> void:
 	if page == 0:
 		_equipment_changed()
 	else:
-		refresh_journal()
+		journal.refresh()
 
 func close_page() -> void:
 	preview.set_active(false)
@@ -241,33 +226,3 @@ func _preview_skin() -> void:
 	if combat.training:
 		temporary_skin = not temporary_skin
 		preview.model.set_skin_tint(Color("#8e5c44") if temporary_skin else source.appearance.skin_color, false)
-
-func refresh_journal() -> void:
-	for child in journal_list.get_children():
-		journal_list.remove_child(child)
-		child.queue_free()
-	if discoveries.is_empty():
-		journal_list.add_child(ValUIStyle.label("No discoveries recorded.", &"Muted"))
-		entry_title.text = "The road ahead"
-		entry_body.text = "Discoveries are recorded here after you visit and inspect them."
-		selected_discovery = ""
-		return
-	if not discoveries.has(selected_discovery):
-		selected_discovery = String(discoveries.keys().front())
-	for id in discoveries:
-		var key := String(id)
-		var button := ValUIStyle.button(String(discoveries[id]), _select_discovery.bind(key))
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.toggle_mode = true
-		button.set_pressed_no_signal(key == selected_discovery)
-		journal_list.add_child(button)
-	_select_discovery(selected_discovery)
-
-func _select_discovery(id: String) -> void:
-	selected_discovery = id
-	entry_title.text = discoveries[id]
-	entry_body.text = "Recorded discovery"
-	var index := discoveries.keys().find(id)
-	for child in journal_list.get_children():
-		if child is Button:
-			child.set_pressed_no_signal(child.get_index() == index)

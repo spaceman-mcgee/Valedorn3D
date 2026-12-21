@@ -21,3 +21,7 @@
 ## Interface foundation
 
 The themed 3D HUD uses live resource meters. A paused character screen shows the actual starter item and the live 3D loadout in an isolated preview. The themed journal presents persistent discoveries. General inventory stacks, Fortune, currency, status UI, quests and tracking await their gameplay sources. The shared visual wrapper supports body replacement, rigid attachment and validated compatible skin binding, with final Blender fits and appearance customization pending.
+
+## Quest journal
+
+Valedorn 3D has a hierarchical Chronicle, quest catalog, objective state, tracking, archive, pins and save integration. The debug-only catalog demonstrates all six categories. Production landmark discoveries remain field notes. Canonical quest authoring, dialogue hooks, and reward delivery remain pending.

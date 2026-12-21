@@ -13,3 +13,7 @@ Use dark earthy materials, recognizable low-poly silhouettes, warmer lights near
 ## Interface direction
 
 Valedorn uses an obsidian and charcoal interface with antique bronze borders, muted gold selection, ivory text, and parchment document accents. Cinzel marks chapter, class and menu titles. Source Sans 3 is the readable body face. The character screen centers the player's actual model and equipped gear. See the [UI style guide](UI_STYLE_GUIDE.md).
+
+## The Adventurer’s Chronicle
+
+The journal organizes discovered stories into category, named storyline, quest and objective. Completed chapters remain readable. A player can track one quest or one storyline, or pin additional entries for journal use. Story tracking follows eligible active successors and leaves narrative choices to authored interactions. Undiscovered content stays concealed and Unwritten Mysteries remain environmental unless explicitly authored as quests.

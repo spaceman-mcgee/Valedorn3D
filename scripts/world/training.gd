@@ -19,6 +19,7 @@ func _ready() -> void:
 		set_physics_process(false)
 		return
 	_sign("Training grounds", Vector3(0, 0.95, 24.5))
+	_sign("F7  ·  Chronicle demonstration", Vector3(5, 1.1, 26.0))
 	_sign("Warrior equipment  ·  T to equip or stow", Vector3(-7, 1.15, 35.0))
 	for index in ValPlayerCombat3D.CLASSES.size():
 		var point := Vector3(-6.0 + index * 4.0, 0.03, 28)

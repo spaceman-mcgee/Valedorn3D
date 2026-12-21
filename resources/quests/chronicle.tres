@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ValQuestCatalog" format=3]
+[ext_resource type="Script" path="res://scripts/quests/quest_catalog.gd" id="catalog"]
+[ext_resource type="Resource" path="res://resources/quests/category_main.tres" id="cat_main"]
+[ext_resource type="Resource" path="res://resources/quests/category_side.tres" id="cat_side"]
+[ext_resource type="Resource" path="res://resources/quests/category_class.tres" id="cat_class"]
+[ext_resource type="Resource" path="res://resources/quests/category_regional.tres" id="cat_regional"]
+[ext_resource type="Resource" path="res://resources/quests/category_profession.tres" id="cat_profession"]
+[ext_resource type="Resource" path="res://resources/quests/category_companion.tres" id="cat_companion"]
+[resource]
+script = ExtResource("catalog")
+categories = [ExtResource("cat_main"), ExtResource("cat_side"), ExtResource("cat_class"), ExtResource("cat_regional"), ExtResource("cat_profession"), ExtResource("cat_companion")]
