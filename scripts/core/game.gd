@@ -7,6 +7,9 @@ extends Node3D
 @onready var training: ValTraining3D = $Training
 @onready var ui: ValHud3D = $HUD
 @onready var clock: ValClock3D = $Clock
+const QUEST_CATALOG := preload("res://resources/quests/chronicle.tres")
+var quests := ValQuestState.new(QUEST_CATALOG)
+var journal_preferences := {}
 var discoveries := {}
 var progression := ValAdventureProgress3D.new()
 var status_message := ""
@@ -16,7 +19,7 @@ var starting_position := Vector3.ZERO
 func _enter_tree() -> void:
 	for binding in [["move_left", KEY_A], ["move_right", KEY_D], ["move_forward", KEY_W],
 			["move_back", KEY_S], ["dodge", KEY_SPACE], ["ability", KEY_1], ["interact", KEY_E],
-			["journal", KEY_J], ["save", KEY_F6], ["restore", KEY_F9], ["refill", KEY_R]]:
+			["journal", KEY_J], ["chronicle_demo", KEY_F7], ["inventory", KEY_I], ["save", KEY_F6], ["restore", KEY_F9], ["refill", KEY_R]]:
 		var event := InputEventKey.new()
 		event.physical_keycode = binding[1]
 		_register(binding[0], event)
@@ -38,8 +41,8 @@ func _ready() -> void:
 	world.update_at(player.global_position)
 	camera.snap()
 	training.bind(player)
-	ui.journal_button.pressed.connect(_open_journal)
-	ui.journal.visibility_changed.connect(func(): get_tree().paused = ui.journal.visible)
+	quests.context = {"class_id": String(combat.class_id), "specialization_id": String(combat.specialization)}
+	ui.bind_actor(combat, discoveries, quests, journal_preferences)
 
 func _exit_tree() -> void:
 	get_tree().paused = false
@@ -51,8 +54,7 @@ func _process(delta: float) -> void:
 		combat.refill()
 		_notify("You were returned to safety.")
 	message_left = maxf(0.0, message_left - delta)
-	ui.health_bar.set_resource(combat.health, combat.max_health)
-	ui.energy_bar.set_resource(combat.energy.current, combat.energy.maximum)
+	ui.display_resources(combat.health, combat.max_health, combat.energy.current, combat.energy.maximum)
 	ui.xp_bar.set_resource(progression.experience, progression.required())
 	ui.level_label.text = "Level %d   ·   %d / %d XP" % [progression.level, progression.experience, progression.required()]
 	var hour := int(clock.minutes / 60)
@@ -66,7 +68,7 @@ func _process(delta: float) -> void:
 	elif _nearby_landmark() != null:
 		ui.hint.text = "E  Discover %s" % _nearby_landmark().title
 	else:
-		ui.hint.text = "WASD Move  ·  Space Dodge  ·  J Journal  ·  F6 Save  ·  F9 Load"
+		ui.hint.text = "WASD Move  ·  Space Dodge  ·  I Inventory  ·  J Journal  ·  F6 Save  ·  F9 Load"
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_echo():
@@ -75,10 +77,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		var marker := _nearby_landmark()
 		if marker != null:
 			discoveries[String(marker.stable_id)] = marker.title
+			quests.record_event("discover:" + String(marker.stable_id))
 			progression.gain(ValAdventureProgress3D.DISCOVERY_XP)
 			_notify("Discovered %s  ·  +%d XP" % [marker.title, ValAdventureProgress3D.DISCOVERY_XP])
-	elif event.is_action_pressed("journal"):
-		_open_journal()
 	elif event.is_action_pressed("save"):
 		_notify("Adventure saved." if save_game() == OK else "Saving is unavailable here.")
 	elif event.is_action_pressed("restore"):
@@ -92,9 +93,6 @@ func _nearby_landmark() -> ValStructure3D:
 			if ValTargeting3D.visible(player.global_position, marker.global_position, get_world_3d().direct_space_state):
 				return marker
 	return null
-
-func _open_journal() -> void:
-	ui.display_journal(discoveries)
 
 func _notify(message: String) -> void:
 	status_message = message
@@ -111,6 +109,7 @@ func save_game(path := ValSave3D.FILE) -> Error:
 		return ERR_UNAVAILABLE
 	return ValSave3D.write({"class_id": combat.class_id, "health": combat.health, "energy": combat.energy.current,
 		"clock": clock.elapsed_days, "discoveries": discoveries, "world_seed": world.seed_value,
+		"quests": quests.snapshot(), "journal_preferences": journal_preferences.duplicate(true),
 		"equipped_weapon": combat.equipment.equipped_id(),
 		"level": progression.level, "experience": progression.experience,
 		"generator_version": ValGeography3D.VERSION, "position": player.global_position}, path)
@@ -129,10 +128,15 @@ func load_game(path := ValSave3D.FILE) -> bool:
 	if not records is Dictionary or not records.values().all(func(title): return title is String):
 		return false
 	discoveries = records
+	var saved_quests: Variant = saved.get("quests", {})
+	quests.restore(saved_quests if saved_quests is Dictionary else {})
+	journal_preferences = ValJournalPreferences.sanitize(saved.get("journal_preferences", {}), quests, discoveries)
+	ui.bind_actor(combat, discoveries, quests, journal_preferences)
 	progression.load_values(saved)
 	clock.elapsed_days = maxf(0.0, saved.get("clock", 0.25))
 	var class_id: StringName = saved.get("class_id", &"warrior")
 	combat.class_id = class_id if class_id in ValPlayerCombat3D.CLASSES else &"warrior"
+	quests.context = {"class_id": String(combat.class_id), "specialization_id": String(combat.specialization)}
 	var starter := combat.profile.starting_weapon
 	var default_weapon := starter.id if starter != null else &""
 	var saved_weapon: Variant = saved.get("equipped_weapon", default_weapon)

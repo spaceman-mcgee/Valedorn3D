@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ValQuestCategory" format=3]
+[ext_resource type="Script" path="res://scripts/quests/quest_category.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/chronicle/main.svg" id="2"]
+[resource]
+script = ExtResource("1")
+id = "main"
+title = "Main Story"
+accent = Color(0.7686274509803922, 0.6666666666666666, 0.4627450980392157, 1)
+icon = ExtResource("2")
+order = 0

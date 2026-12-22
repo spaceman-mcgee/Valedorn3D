@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Steel"]
+albedo_color = Color(0.35, 0.38, 0.36, 1)
+roughness = 0.83
+
+[sub_resource type="CylinderMesh" id="Plate"]
+material = SubResource("Steel")
+top_radius = 0.29
+bottom_radius = 0.27
+height = 0.47
+radial_segments = 7
+
+[sub_resource type="SphereMesh" id="Shoulder"]
+material = SubResource("Steel")
+radius = 0.125
+height = 0.19
+radial_segments = 7
+rings = 3
+
+[node name="TrainingCuirass" type="Node3D"]
+
+[node name="Plate" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.00, 0)
+mesh = SubResource("Plate")
+
+[node name="LeftShoulder" type="MeshInstance3D" parent="."]
+position = Vector3(-0.31, 1.19, 0)
+mesh = SubResource("Shoulder")
+
+[node name="RightShoulder" type="MeshInstance3D" parent="."]
+position = Vector3(0.31, 1.19, 0)
+mesh = SubResource("Shoulder")

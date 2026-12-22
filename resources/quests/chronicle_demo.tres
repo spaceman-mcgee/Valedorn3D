@@ -1,0 +1,753 @@
+[gd_resource type="Resource" script_class="ValQuestCatalog" format=3]
+[ext_resource type="Script" path="res://scripts/quests/quest_catalog.gd" id="catalog"]
+[ext_resource type="Script" path="res://scripts/quests/storyline.gd" id="storyline"]
+[ext_resource type="Script" path="res://scripts/quests/quest_definition.gd" id="quest_definition"]
+[ext_resource type="Script" path="res://scripts/quests/objective.gd" id="objective"]
+[ext_resource type="Resource" path="res://resources/quests/category_main.tres" id="cat_main"]
+[ext_resource type="Resource" path="res://resources/quests/category_side.tres" id="cat_side"]
+[ext_resource type="Resource" path="res://resources/quests/category_class.tres" id="cat_class"]
+[ext_resource type="Resource" path="res://resources/quests/category_regional.tres" id="cat_regional"]
+[ext_resource type="Resource" path="res://resources/quests/category_profession.tres" id="cat_profession"]
+[ext_resource type="Resource" path="res://resources/quests/category_companion.tres" id="cat_companion"]
+
+[sub_resource type="Resource" id="l_mother"]
+script = ExtResource("storyline")
+id = "mother"
+category_id = "main"
+title = "The Mother of Magic"
+summary = "Follow the scattered accounts of Velastra through the Greenfold. Each new witness adds a different piece to the story."
+order = 0
+characters = PackedStringArray("Velastra")
+completion_quests = PackedStringArray("first_shrine", "greenfold_whispers")
+
+[sub_resource type="Resource" id="l_alder"]
+script = ExtResource("storyline")
+id = "alder"
+category_id = "side"
+title = "The Alder Family"
+summary = "Keep a promise to a family whose livelihood depends on the edge of the Greenfold."
+order = 1
+characters = PackedStringArray("The Alder family")
+completion_quests = PackedStringArray("alder_return")
+
+[sub_resource type="Resource" id="l_merchant"]
+script = ExtResource("storyline")
+id = "merchant"
+category_id = "side"
+title = "The Traveling Merchant"
+summary = "Help a traveler account for supplies lost on the road."
+order = 2
+
+[sub_resource type="Resource" id="l_warrior"]
+script = ExtResource("storyline")
+id = "warrior"
+category_id = "class"
+title = "The Way of the Warrior"
+summary = "Learn how a Warrior earns trust through practice and resolve."
+order = 3
+class_id = "warrior"
+completion_quests = PackedStringArray("warrior_trial")
+
+[sub_resource type="Resource" id="l_dancing"]
+script = ExtResource("storyline")
+id = "dancing"
+category_id = "class"
+title = "The Dancing Blade"
+summary = "Study the timing that carries a blade through a fight."
+order = 4
+class_id = "warrior"
+specialization_id = "blade_dancer"
+
+[sub_resource type="Resource" id="l_shield"]
+script = ExtResource("storyline")
+id = "shield"
+category_id = "class"
+title = "The Unbroken Shield"
+summary = "Learn when to raise the shield and when to hold your ground."
+order = 5
+class_id = "warrior"
+specialization_id = "bastion"
+
+[sub_resource type="Resource" id="l_ranger"]
+script = ExtResource("storyline")
+id = "ranger"
+category_id = "class"
+title = "The Patient Arrow"
+summary = "A training arc for the character’s class mentor."
+order = 6
+class_id = "ranger"
+
+[sub_resource type="Resource" id="l_magister"]
+script = ExtResource("storyline")
+id = "magister"
+category_id = "class"
+title = "The Unbroken Circle"
+summary = "A training arc for the character’s class mentor."
+order = 7
+class_id = "magister"
+
+[sub_resource type="Resource" id="l_hierophant"]
+script = ExtResource("storyline")
+id = "hierophant"
+category_id = "class"
+title = "The Quiet Vigil"
+summary = "A training arc for the character’s class mentor."
+order = 8
+class_id = "hierophant"
+
+[sub_resource type="Resource" id="l_greenmere"]
+script = ExtResource("storyline")
+id = "greenmere"
+category_id = "regional"
+title = "The People of Greenmere"
+summary = "Learn what the village needs by listening to the people who live there."
+order = 9
+region_id = "greenmere"
+
+[sub_resource type="Resource" id="l_trade"]
+script = ExtResource("storyline")
+id = "trade"
+category_id = "profession"
+title = "The Merchant’s Road"
+summary = "Follow the relationships behind trade along the roads."
+order = 10
+profession_id = "merchant"
+completion_quests = PackedStringArray("fortune")
+
+[sub_resource type="Resource" id="l_artisan"]
+script = ExtResource("storyline")
+id = "artisan"
+category_id = "profession"
+title = "The Artisan’s Craft"
+summary = "Turn local materials into something that lasts."
+order = 11
+profession_id = "artisan"
+
+[sub_resource type="Resource" id="l_adventurer"]
+script = ExtResource("storyline")
+id = "adventurer"
+category_id = "profession"
+title = "The Company Road"
+summary = "An optional opportunity along the road."
+order = 12
+profession_id = "adventurer"
+
+[sub_resource type="Resource" id="l_explorer"]
+script = ExtResource("storyline")
+id = "explorer"
+category_id = "profession"
+title = "Beyond the Road"
+summary = "An optional opportunity along the road."
+order = 13
+profession_id = "explorer"
+
+[sub_resource type="Resource" id="l_trinket"]
+script = ExtResource("storyline")
+id = "trinket"
+category_id = "companion"
+title = "Trinket’s Fortune"
+summary = "Share a quiet adventure with Trinket."
+order = 14
+companion_id = "trinket"
+
+[sub_resource type="Resource" id="l_bramble"]
+script = ExtResource("storyline")
+id = "bramble"
+category_id = "companion"
+title = "Bramble’s Little Adventure"
+summary = "Share a quiet adventure with Bramble."
+order = 15
+companion_id = "bramble"
+completion_quests = PackedStringArray("bramble_story")
+
+[sub_resource type="Resource" id="l_sprig"]
+script = ExtResource("storyline")
+id = "sprig"
+category_id = "companion"
+title = "Sprig’s Garden"
+summary = "Share a quiet adventure with Sprig."
+order = 16
+companion_id = "sprig"
+
+[sub_resource type="Resource" id="l_glimmer"]
+script = ExtResource("storyline")
+id = "glimmer"
+category_id = "companion"
+title = "Light Along the Way"
+summary = "Share a quiet adventure with Glimmer."
+order = 17
+companion_id = "glimmer"
+
+[sub_resource type="Resource" id="l_cinder"]
+script = ExtResource("storyline")
+id = "cinder"
+category_id = "companion"
+title = "Embers at Dusk"
+summary = "Share a quiet adventure with Cinder."
+order = 18
+companion_id = "cinder"
+
+[sub_resource type="Resource" id="o_unfamiliar_0"]
+script = ExtResource("objective")
+id = "step_1"
+title = "Reach Greenmere"
+target = 1
+
+[sub_resource type="Resource" id="q_unfamiliar"]
+script = ExtResource("quest_definition")
+id = "unfamiliar"
+storyline_id = "mother"
+title = "An Unfamiliar Road"
+description = "The old road brought you to Greenmere, where the first account of Velastra was waiting."
+order = 0
+successors = PackedStringArray("greenfold_whispers", "first_shrine")
+objectives = [SubResource("o_unfamiliar_0")]
+
+[sub_resource type="Resource" id="o_greenfold_whispers_0"]
+script = ExtResource("objective")
+id = "step_1"
+title = "Speak with a traveler"
+target = 1
+
+[sub_resource type="Resource" id="o_greenfold_whispers_1"]
+script = ExtResource("objective")
+id = "step_2"
+title = "Inspect old waymarks"
+target = 7
+
+[sub_resource type="Resource" id="o_greenfold_whispers_2"]
+script = ExtResource("objective")
+id = "step_3"
+title = "Enter the sealed chamber"
+target = 1
+reveal_flags = PackedStringArray("chamber_revealed")
+required = false
+
+[sub_resource type="Resource" id="q_greenfold_whispers"]
+script = ExtResource("quest_definition")
+id = "greenfold_whispers"
+storyline_id = "mother"
+title = "Whispers in the Greenfold"
+description = "Travelers speak of lights among the trees. Follow the trail from Greenmere and look for what remains of the forest waymarks."
+order = 1
+locations = PackedStringArray("Greenmere", "Greenfold")
+characters = PackedStringArray("Greenmere travelers")
+prerequisites = PackedStringArray("unfamiliar")
+successors = PackedStringArray("first_shrine", "lost_testament")
+rewards = PackedStringArray("A private audience")
+reward_reveal_flags = PackedStringArray("audience_known")
+objectives = [SubResource("o_greenfold_whispers_0"), SubResource("o_greenfold_whispers_1"), SubResource("o_greenfold_whispers_2")]
+
+[sub_resource type="Resource" id="o_first_shrine_0"]
+script = ExtResource("objective")
+id = "step_1"
+title = "Inspect the pilgrim’s marker"
+target = 1
+
+[sub_resource type="Resource" id="q_first_shrine"]
+script = ExtResource("quest_definition")
+id = "first_shrine"
+storyline_id = "mother"
+title = "Shadows of the First Shrine"
+description = "Look for traces of the pilgrim route beyond Greenmere."
+order = 2
+prerequisites = PackedStringArray("unfamiliar")
+objectives = [SubResource("o_first_shrine_0")]
+
+[sub_resource type="Resource" id="o_waiting_voice_0"]
+script = ExtResource("objective")
+id = "step_1"
+title = "Meet the returning traveler"
+target = 1
+
+[sub_resource type="Resource" id="q_waiting_voice"]
+script = ExtResource("quest_definition")
+id = "waiting_voice"
+storyline_id = "mother"
+title = "A Voice Beyond the Road"
+description = "A traveler promised to return when the road was safe."
+order = 3
+activation_flags = PackedStringArray("road_safe")
+objectives = [SubResource("o_waiting_voice_0")]
+
+[sub_resource type="Resource" id="o_lost_testament_0"]
+script = ExtResource("objective")
+id = "step_1"
+title = "Read the sealed account"
+target = 1
+
+[sub_resource type="Resource" id="q_lost_testament"]
+script = ExtResource("quest_definition")
+id = "lost_testament"
+storyline_id = "mother"
+title = "The Lost Testament"
+description = "A concealed account awaits discovery."
+order = 4
+discovery_flags = PackedStringArray("testament_revealed")
+prerequisites = PackedStringArray("greenfold_whispers")
+objectives = [SubResource("o_lost_testament_0")]
+
+[sub_resource type="Resource" id="o_promise_0"]
+script = ExtResource("objective")
+id = "step_1"
+title = "Speak with the Alders"
+target = 1
+
+[sub_resource type="Resource" id="q_promise"]
+script = ExtResource("quest_definition")
+id = "promise"
+storyline_id = "alder"
+title = "A Lumberjack’s Promise"
+description = "You agreed to help the Alders find a safer way to work the woodland edge."
+order = 5
+successors = PackedStringArray("timberline")
+objectives = [SubResource("o_promise_0")]
+
+[sub_resource type="Resource" id="o_timberline_0"]
+script = ExtResource("objective")
+id = "step_1"
+title = "Inspect the timber trail"
+target = 1
+
+[sub_resource type="Resource" id="q_timberline"]
+script = ExtResource("quest_definition")
+id = "timberline"
+storyline_id = "alder"
+title = "Beyond the Timberline"
+description = "Follow the timber trail and decide which lead to investigate first."
+order = 6
+prerequisites = PackedStringArray("promise")
+successors = PackedStringArray("camp", "ruins")
+objectives = [SubResource("o_timberline_0")]
+
+[sub_resource type="Resource" id="o_camp_0"]
+script = ExtResource("objective")
+id = "step_1"
+title = "Check the camp road"
+target = 1
+
+[sub_resource type="Resource" id="q_camp"]
+script = ExtResource("quest_definition")
+id = "camp"
+storyline_id = "alder"
+title = "Protect the Logging Camp"
+description = "The crew needs a safe route back before it can return to work."
+order = 7
+prerequisites = PackedStringArray("timberline")
+successors = PackedStringArray("alder_return")
+objectives = [SubResource("o_camp_0")]
+
+[sub_resource type="Resource" id="o_ruins_0"]
+script = ExtResource("objective")
+id = "step_1"
+title = "Search the clearing"
+target = 1
+
+[sub_resource type="Resource" id="q_ruins"]
+script = ExtResource("quest_definition")
+id = "ruins"
+storyline_id = "alder"
+title = "Investigate the Ruins"
+description = "A trail of damaged posts leads toward an old clearing."
+order = 8
+prerequisites = PackedStringArray("timberline")
+successors = PackedStringArray("alder_return")
+objectives = [SubResource("o_ruins_0")]
+
+[sub_resource type="Resource" id="o_alder_return_0"]
+script = ExtResource("objective")
+id = "step_1"
+title = "Report to the Alders"
+target = 1
+
+[sub_resource type="Resource" id="q_alder_return"]
+script = ExtResource("quest_definition")
+id = "alder_return"
+storyline_id = "alder"
+title = "Home Before Dusk"
+description = "Return to the Alders with what you learned."
+order = 9
+any_prerequisite = PackedStringArray("camp", "ruins")
+objectives = [SubResource("o_alder_return_0")]
+
+[sub_resource type="Resource" id="o_goods_0"]
+script = ExtResource("objective")
+id = "step_1"
+title = "Search the roadside"
+target = 1
+
+[sub_resource type="Resource" id="q_goods"]
+script = ExtResource("quest_definition")
+id = "goods"
+storyline_id = "merchant"
+title = "Goods Gone Astray"
+description = "A traveler is looking for goods left behind along the road."
+order = 10
+objectives = [SubResource("o_goods_0")]
+
+[sub_resource type="Resource" id="o_steel_0"]
+script = ExtResource("objective")
+id = "step_1"
+title = "Finish the first lesson"
+target = 1
+
+[sub_resource type="Resource" id="q_steel"]
+script = ExtResource("quest_definition")
+id = "steel"
+storyline_id = "warrior"
+title = "Steel and Resolve"
+description = "You stood through the first lesson."
+order = 11
+successors = PackedStringArray("purpose")
+objectives = [SubResource("o_steel_0")]
+
+[sub_resource type="Resource" id="o_purpose_0"]
+script = ExtResource("objective")
+id = "step_1"
+title = "Practice deliberate strikes"
+target = 1
+
+[sub_resource type="Resource" id="q_purpose"]
+script = ExtResource("quest_definition")
+id = "purpose"
+storyline_id = "warrior"
+title = "A Blade with Purpose"
+description = "Practice deliberate strikes before returning to the mentor."
+order = 12
+prerequisites = PackedStringArray("steel")
+successors = PackedStringArray("warrior_trial")
+objectives = [SubResource("o_purpose_0")]
+
+[sub_resource type="Resource" id="o_warrior_trial_0"]
+script = ExtResource("objective")
+id = "step_1"
+title = "Meet the mentor for the trial"
+target = 1
+
+[sub_resource type="Resource" id="q_warrior_trial"]
+script = ExtResource("quest_definition")
+id = "warrior_trial"
+storyline_id = "warrior"
+title = "The Warrior’s Trial"
+description = "The mentor has told you about a later trial."
+order = 13
+prerequisites = PackedStringArray("purpose")
+objectives = [SubResource("o_warrior_trial_0")]
+
+[sub_resource type="Resource" id="o_momentum_0"]
+script = ExtResource("objective")
+id = "step_1"
+title = "Practice a committed strike"
+target = 1
+
+[sub_resource type="Resource" id="q_momentum"]
+script = ExtResource("quest_definition")
+id = "momentum"
+storyline_id = "dancing"
+title = "The Art of Momentum"
+description = "Learn where a committed strike should end."
+order = 14
+successors = PackedStringArray("rhythm")
+objectives = [SubResource("o_momentum_0")]
+
+[sub_resource type="Resource" id="o_rhythm_0"]
+script = ExtResource("objective")
+id = "step_1"
+title = "Return to the dance instructor"
+target = 1
+
+[sub_resource type="Resource" id="q_rhythm"]
+script = ExtResource("quest_definition")
+id = "rhythm"
+storyline_id = "dancing"
+title = "Rhythm of Steel"
+description = "A later lesson waits beyond the first."
+order = 15
+discovery_flags = PackedStringArray("rhythm_revealed")
+prerequisites = PackedStringArray("momentum")
+objectives = [SubResource("o_rhythm_0")]
+
+[sub_resource type="Resource" id="o_ground_0"]
+script = ExtResource("objective")
+id = "step_1"
+title = "Meet the shield instructor"
+target = 1
+
+[sub_resource type="Resource" id="q_ground"]
+script = ExtResource("quest_definition")
+id = "ground"
+storyline_id = "shield"
+title = "Stand Your Ground"
+description = "Your instructor will call you when the defensive course is ready."
+order = 16
+activation_flags = PackedStringArray("shield_ready")
+objectives = [SubResource("o_ground_0")]
+
+[sub_resource type="Resource" id="o_ranger_lesson_0"]
+script = ExtResource("objective")
+id = "step_1"
+title = "Practice spacing your shots"
+target = 1
+
+[sub_resource type="Resource" id="q_ranger_lesson"]
+script = ExtResource("quest_definition")
+id = "ranger_lesson"
+storyline_id = "ranger"
+title = "A Clear Shot"
+description = "Return to your mentor when ready."
+order = 17
+objectives = [SubResource("o_ranger_lesson_0")]
+
+[sub_resource type="Resource" id="o_magister_lesson_0"]
+script = ExtResource("objective")
+id = "step_1"
+title = "Practice a controlled cast"
+target = 1
+
+[sub_resource type="Resource" id="q_magister_lesson"]
+script = ExtResource("quest_definition")
+id = "magister_lesson"
+storyline_id = "magister"
+title = "A Steady Flame"
+description = "Return to your mentor when ready."
+order = 18
+objectives = [SubResource("o_magister_lesson_0")]
+
+[sub_resource type="Resource" id="o_hierophant_lesson_0"]
+script = ExtResource("objective")
+id = "step_1"
+title = "Speak to the vigil keeper"
+target = 1
+
+[sub_resource type="Resource" id="q_hierophant_lesson"]
+script = ExtResource("quest_definition")
+id = "hierophant_lesson"
+storyline_id = "hierophant"
+title = "The Vigil Begins"
+description = "Return to your mentor when ready."
+order = 19
+objectives = [SubResource("o_hierophant_lesson_0")]
+
+[sub_resource type="Resource" id="o_roots_0"]
+script = ExtResource("objective")
+id = "step_1"
+title = "Speak with a Greenmere resident"
+target = 1
+
+[sub_resource type="Resource" id="q_roots"]
+script = ExtResource("quest_definition")
+id = "roots"
+storyline_id = "greenmere"
+title = "Roots of the Village"
+description = "Hear a resident’s account of the village."
+order = 20
+successors = PackedStringArray("village")
+objectives = [SubResource("o_roots_0")]
+
+[sub_resource type="Resource" id="o_village_0"]
+script = ExtResource("objective")
+id = "step_1"
+title = "Return to the resident"
+target = 1
+
+[sub_resource type="Resource" id="q_village"]
+script = ExtResource("quest_definition")
+id = "village"
+storyline_id = "greenmere"
+title = "A Village Worth Protecting"
+description = "The village has mentioned a further concern."
+order = 21
+prerequisites = PackedStringArray("roots")
+objectives = [SubResource("o_village_0")]
+
+[sub_resource type="Resource" id="o_first_trade_0"]
+script = ExtResource("objective")
+id = "step_1"
+title = "Discuss terms"
+target = 1
+
+[sub_resource type="Resource" id="q_first_trade"]
+script = ExtResource("quest_definition")
+id = "first_trade"
+storyline_id = "trade"
+title = "A First Trade"
+description = "You learned the terms of a first exchange."
+order = 22
+successors = PackedStringArray("fortune")
+objectives = [SubResource("o_first_trade_0")]
+
+[sub_resource type="Resource" id="o_fortune_0"]
+script = ExtResource("objective")
+id = "step_1"
+title = "Speak to a caravan merchant"
+target = 1
+
+[sub_resource type="Resource" id="q_fortune"]
+script = ExtResource("quest_definition")
+id = "fortune"
+storyline_id = "trade"
+title = "Fortune on the Road"
+description = "Find someone who knows the next market."
+order = 23
+prerequisites = PackedStringArray("first_trade")
+objectives = [SubResource("o_fortune_0")]
+
+[sub_resource type="Resource" id="o_tools_0"]
+script = ExtResource("objective")
+id = "step_1"
+title = "Gather crafting materials"
+target = 7
+
+[sub_resource type="Resource" id="q_tools"]
+script = ExtResource("quest_definition")
+id = "tools"
+storyline_id = "artisan"
+title = "Tools of the Trade"
+description = "Collect materials for the artisan while learning what each is used for."
+order = 24
+successors = PackedStringArray("reputation")
+objectives = [SubResource("o_tools_0")]
+
+[sub_resource type="Resource" id="o_reputation_0"]
+script = ExtResource("objective")
+id = "step_1"
+title = "Return to the workshop"
+target = 1
+
+[sub_resource type="Resource" id="q_reputation"]
+script = ExtResource("quest_definition")
+id = "reputation"
+storyline_id = "artisan"
+title = "An Artisan’s Reputation"
+description = "The artisan is preparing another lesson."
+order = 25
+activation_flags = PackedStringArray("artisan_ready")
+objectives = [SubResource("o_reputation_0")]
+
+[sub_resource type="Resource" id="o_adventurer_sample_0"]
+script = ExtResource("objective")
+id = "step_1"
+title = "Speak to a sponsor"
+target = 1
+
+[sub_resource type="Resource" id="q_adventurer_sample"]
+script = ExtResource("quest_definition")
+id = "adventurer_sample"
+storyline_id = "adventurer"
+title = "A First Contract"
+description = "Make contact to learn the terms."
+order = 26
+objectives = [SubResource("o_adventurer_sample_0")]
+
+[sub_resource type="Resource" id="o_explorer_sample_0"]
+script = ExtResource("objective")
+id = "step_1"
+title = "Speak to a sponsor"
+target = 1
+
+[sub_resource type="Resource" id="q_explorer_sample"]
+script = ExtResource("quest_definition")
+id = "explorer_sample"
+storyline_id = "explorer"
+title = "A Surveyor’s Walk"
+description = "Make contact to learn the terms."
+order = 27
+objectives = [SubResource("o_explorer_sample_0")]
+
+[sub_resource type="Resource" id="o_trinket_story_0"]
+script = ExtResource("objective")
+id = "step_1"
+title = "Spend time with Trinket"
+target = 1
+
+[sub_resource type="Resource" id="q_trinket_story"]
+script = ExtResource("quest_definition")
+id = "trinket_story"
+storyline_id = "trinket"
+title = "Something Shiny"
+description = "Pay attention to what catches your companion’s interest."
+order = 28
+successors = PackedStringArray("treasure_keep")
+objectives = [SubResource("o_trinket_story_0")]
+
+[sub_resource type="Resource" id="o_bramble_story_0"]
+script = ExtResource("objective")
+id = "step_1"
+title = "Spend time with Bramble"
+target = 1
+
+[sub_resource type="Resource" id="q_bramble_story"]
+script = ExtResource("quest_definition")
+id = "bramble_story"
+storyline_id = "bramble"
+title = "A Gift from the Woods"
+description = "Pay attention to what catches your companion’s interest."
+order = 29
+objectives = [SubResource("o_bramble_story_0")]
+
+[sub_resource type="Resource" id="o_sprig_story_0"]
+script = ExtResource("objective")
+id = "step_1"
+title = "Spend time with Sprig"
+target = 1
+
+[sub_resource type="Resource" id="q_sprig_story"]
+script = ExtResource("quest_definition")
+id = "sprig_story"
+storyline_id = "sprig"
+title = "The First Seed"
+description = "Pay attention to what catches your companion’s interest."
+order = 30
+objectives = [SubResource("o_sprig_story_0")]
+
+[sub_resource type="Resource" id="o_glimmer_story_0"]
+script = ExtResource("objective")
+id = "step_1"
+title = "Spend time with Glimmer"
+target = 1
+
+[sub_resource type="Resource" id="q_glimmer_story"]
+script = ExtResource("quest_definition")
+id = "glimmer_story"
+storyline_id = "glimmer"
+title = "A Glimmer in the Dark"
+description = "Pay attention to what catches your companion’s interest."
+order = 31
+objectives = [SubResource("o_glimmer_story_0")]
+
+[sub_resource type="Resource" id="o_cinder_story_0"]
+script = ExtResource("objective")
+id = "step_1"
+title = "Spend time with Cinder"
+target = 1
+
+[sub_resource type="Resource" id="q_cinder_story"]
+script = ExtResource("quest_definition")
+id = "cinder_story"
+storyline_id = "cinder"
+title = "A Small Warmth"
+description = "Pay attention to what catches your companion’s interest."
+order = 32
+objectives = [SubResource("o_cinder_story_0")]
+
+[sub_resource type="Resource" id="o_treasure_keep_0"]
+script = ExtResource("objective")
+id = "step_1"
+title = "Return with Trinket"
+target = 1
+
+[sub_resource type="Resource" id="q_treasure_keep"]
+script = ExtResource("quest_definition")
+id = "treasure_keep"
+storyline_id = "trinket"
+title = "A Treasure Worth Keeping"
+description = "Trinket is waiting for the right time to return."
+order = 33
+activation_flags = PackedStringArray("trinket_ready")
+objectives = [SubResource("o_treasure_keep_0")]
+
+[resource]
+script = ExtResource("catalog")
+categories = [ExtResource("cat_main"), ExtResource("cat_side"), ExtResource("cat_class"), ExtResource("cat_regional"), ExtResource("cat_profession"), ExtResource("cat_companion")]
+storylines = [SubResource("l_mother"), SubResource("l_alder"), SubResource("l_merchant"), SubResource("l_warrior"), SubResource("l_dancing"), SubResource("l_shield"), SubResource("l_ranger"), SubResource("l_magister"), SubResource("l_hierophant"), SubResource("l_greenmere"), SubResource("l_trade"), SubResource("l_artisan"), SubResource("l_adventurer"), SubResource("l_explorer"), SubResource("l_trinket"), SubResource("l_bramble"), SubResource("l_sprig"), SubResource("l_glimmer"), SubResource("l_cinder")]
+quests = [SubResource("q_unfamiliar"), SubResource("q_greenfold_whispers"), SubResource("q_first_shrine"), SubResource("q_waiting_voice"), SubResource("q_lost_testament"), SubResource("q_promise"), SubResource("q_timberline"), SubResource("q_camp"), SubResource("q_ruins"), SubResource("q_alder_return"), SubResource("q_goods"), SubResource("q_steel"), SubResource("q_purpose"), SubResource("q_warrior_trial"), SubResource("q_momentum"), SubResource("q_rhythm"), SubResource("q_ground"), SubResource("q_ranger_lesson"), SubResource("q_magister_lesson"), SubResource("q_hierophant_lesson"), SubResource("q_roots"), SubResource("q_village"), SubResource("q_first_trade"), SubResource("q_fortune"), SubResource("q_tools"), SubResource("q_reputation"), SubResource("q_adventurer_sample"), SubResource("q_explorer_sample"), SubResource("q_trinket_story"), SubResource("q_bramble_story"), SubResource("q_sprig_story"), SubResource("q_glimmer_story"), SubResource("q_cinder_story"), SubResource("q_treasure_keep")]

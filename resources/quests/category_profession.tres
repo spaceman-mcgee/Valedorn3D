@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ValQuestCategory" format=3]
+[ext_resource type="Script" path="res://scripts/quests/quest_category.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/chronicle/profession.svg" id="2"]
+[resource]
+script = ExtResource("1")
+id = "profession"
+title = "Professions"
+accent = Color(0.7058823529411765, 0.6078431372549019, 0.4627450980392157, 1)
+icon = ExtResource("2")
+order = 4

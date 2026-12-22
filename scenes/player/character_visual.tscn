@@ -1,0 +1,136 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player/character_model.gd" id="4"]
+
+[sub_resource type="StandardMaterial3D" id="Coat"]
+albedo_color = Color(0.31, 0.19, 0.13, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Hood"]
+albedo_color = Color(0.76, 0.58, 0.39, 1)
+roughness = 0.92
+
+[sub_resource type="CylinderMesh" id="Body"]
+material = SubResource("Coat")
+top_radius = 0.27
+bottom_radius = 0.25
+height = 0.67
+radial_segments = 7
+
+[sub_resource type="SphereMesh" id="Head"]
+material = SubResource("Hood")
+radius = 0.18
+height = 0.40
+radial_segments = 7
+rings = 4
+
+[sub_resource type="BoxMesh" id="Blade"]
+size = Vector3(0.08, 0.08, 0.9)
+
+[sub_resource type="StandardMaterial3D" id="Leather"]
+albedo_color = Color(0.18, 0.16, 0.13, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Cloth"]
+albedo_color = Color(0.30, 0.30, 0.24, 1)
+roughness = 0.95
+
+[sub_resource type="CylinderMesh" id="Leg"]
+material = SubResource("Cloth")
+top_radius = 0.112
+bottom_radius = 0.083
+height = 0.54
+radial_segments = 7
+
+[sub_resource type="BoxMesh" id="Boot"]
+material = SubResource("Leather")
+size = Vector3(0.18, 0.18, 0.26)
+
+[sub_resource type="CylinderMesh" id="Sleeve"]
+material = SubResource("Coat")
+top_radius = 0.092
+bottom_radius = 0.070
+height = 0.40
+radial_segments = 7
+
+[sub_resource type="SphereMesh" id="Hand"]
+material = SubResource("Hood")
+radius = 0.073
+height = 0.146
+radial_segments = 7
+rings = 4
+
+[sub_resource type="CylinderMesh" id="Neck"]
+material = SubResource("Hood")
+top_radius = 0.086
+bottom_radius = 0.092
+height = 0.16
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="Belt"]
+material = SubResource("Leather")
+top_radius = 0.258
+bottom_radius = 0.255
+height = 0.065
+radial_segments = 7
+
+[node name="Visual" type="Node3D"]
+script = ExtResource("4")
+
+[node name="Coat" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.92, 0)
+mesh = SubResource("Body")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.47, 0)
+mesh = SubResource("Head")
+
+[node name="MainHand" type="Marker3D" parent="."]
+position = Vector3(0.36, 0.80, -0.12)
+
+[node name="Sword" type="MeshInstance3D" parent="MainHand"]
+position = Vector3(0, 0, -0.34)
+mesh = SubResource("Blade")
+
+
+
+[node name="LeftLeg" type="MeshInstance3D" parent="."]
+position = Vector3(-0.126, 0.39, 0)
+mesh = SubResource("Leg")
+
+[node name="LeftBoot" type="MeshInstance3D" parent="."]
+position = Vector3(-0.126, 0.105, -0.045)
+mesh = SubResource("Boot")
+
+[node name="LeftSleeve" type="MeshInstance3D" parent="."]
+position = Vector3(-0.31, 1.04, 0)
+mesh = SubResource("Sleeve")
+
+[node name="LeftHand" type="MeshInstance3D" parent="."]
+position = Vector3(-0.36, 0.8, -0.12)
+mesh = SubResource("Hand")
+
+[node name="RightLeg" type="MeshInstance3D" parent="."]
+position = Vector3(0.126, 0.39, 0)
+mesh = SubResource("Leg")
+
+[node name="RightBoot" type="MeshInstance3D" parent="."]
+position = Vector3(0.126, 0.105, -0.045)
+mesh = SubResource("Boot")
+
+[node name="RightSleeve" type="MeshInstance3D" parent="."]
+position = Vector3(0.31, 1.04, 0)
+mesh = SubResource("Sleeve")
+
+[node name="RightHand" type="MeshInstance3D" parent="."]
+position = Vector3(0.36, 0.8, -0.12)
+mesh = SubResource("Hand")
+
+
+[node name="Neck" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.29, 0)
+mesh = SubResource("Neck")
+
+[node name="Belt" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.74, 0)
+mesh = SubResource("Belt")

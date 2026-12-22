@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ValQuestCategory" format=3]
+[ext_resource type="Script" path="res://scripts/quests/quest_category.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/chronicle/regional.svg" id="2"]
+[resource]
+script = ExtResource("1")
+id = "regional"
+title = "Regional Stories"
+accent = Color(0.5490196078431373, 0.6627450980392157, 0.7098039215686275, 1)
+icon = ExtResource("2")
+order = 3

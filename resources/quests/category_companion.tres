@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ValQuestCategory" format=3]
+[ext_resource type="Script" path="res://scripts/quests/quest_category.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/chronicle/companion.svg" id="2"]
+[resource]
+script = ExtResource("1")
+id = "companion"
+title = "Companion Stories"
+accent = Color(0.6901960784313725, 0.6, 0.807843137254902, 1)
+icon = ExtResource("2")
+order = 5

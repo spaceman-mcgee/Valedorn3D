@@ -1,6 +1,9 @@
 class_name ValPlayerEquipment3D
 extends Node
 
+signal changed
+var training_layers: Array[ValEquipmentVisual3D] = []
+
 ## A single main-hand loadout reference. Inventory ownership is not implemented yet.
 @export var available_weapons: Array[ValWeaponDefinition3D] = []
 var active_weapon: ValWeaponDefinition3D
@@ -27,7 +30,16 @@ func equip(id: StringName) -> bool:
 			return false
 	active_weapon = selected
 	visual.show_weapon(selected, current_class != &"warrior")
+	changed.emit()
 	return true
 
 func equipped_id() -> StringName:
 	return active_weapon.id if active_weapon != null else &""
+
+
+func set_training_layer(layer: ValEquipmentVisual3D) -> void:
+	training_layers.clear()
+	if layer != null:
+		training_layers.append(layer)
+	visual.show_layers(training_layers)
+	changed.emit()
