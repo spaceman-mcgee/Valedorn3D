@@ -1,6 +1,7 @@
 class_name ValQuestState
 extends RefCounted
 
+signal accomplished(kind: String, id: String, title: String, text: String)
 signal changed(quest_id: String, structure_changed: bool)
 
 const KNOWN := 0
@@ -96,6 +97,7 @@ func record_outcome(id: String, result: String) -> bool:
 	if lifecycle(id) != COMPLETED or outcomes.has(id) or result.is_empty():
 		return false
 	outcomes[id] = result
+	accomplished.emit("decision", id, quests[id].title, result)
 	changed.emit(id, false)
 	return true
 
@@ -139,6 +141,7 @@ func complete(id: String) -> bool:
 		if objective.required and amount(id, objective.id) < objective.target:
 			return false
 	progress[id].state = COMPLETED
+	accomplished.emit("quest", id, quests[id].title, "Quest completed.")
 	_notify(id, true)
 	return true
 
@@ -210,12 +213,14 @@ func choose_branch(id: String) -> bool:
 func hud_quest() -> String:
 	return tracked if mode == "quest" else branch
 
-func _notify(id: String, structure: bool) -> void:
+func _notify(id: String, structure: bool, report_accomplishments := true) -> void:
 	for key: String in discovered_lines:
 		var line: ValStoryline = lines[key]
 		if not completed_lines.has(key) and (not line.completion_flags.is_empty() or not line.completion_quests.is_empty()) \
 				and meets(line.completion_flags) and Array(line.completion_quests).all(func(quest): return lifecycle(quest) == COMPLETED):
 			completed_lines[key] = true
+			if report_accomplishments:
+				accomplished.emit("story", key, line.title, "Storyline completed.")
 	_update_tracking()
 	changed.emit(id, structure)
 
@@ -291,7 +296,7 @@ func restore(data: Dictionary) -> void:
 			branch = selection
 	elif mode != "quest":
 		_clear_tracking()
-	_notify("", true)
+	_notify("", true, false)
 
 func _array(value: Variant) -> Array:
 	return value if value is Array else []

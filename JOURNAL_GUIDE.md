@@ -27,3 +27,9 @@ Add the actual state calls from the authored world or dialogue interaction using
 - `scripts/ui/chronicle_icons.gd` and `assets/ui/chronicle/` supply the reusable SVG icons.
 - `scripts/core/hud.gd` renders primary tracking in the upper-right.
 - `tests/chronicle_smoke.gd` covers quest state, UI navigation and persistence.
+
+## Seven-section Chronicle
+
+Press J for Quests, Discoveries, Bestiary, People, Lore, Legacy and Notes. Select a known entry to read it. Legacy’s **Timeline** shows the adventure in world-time order. In Notes, choose **New note**, enter a title and text, optionally tag and pin it, and attach a known entry. Edits are retained when leaving the editor. Close the menu and press F6 to persist the ordinary adventure, then F9 to reload it.
+
+From F5 in a debug build, press F7. The existing quest fixtures open first. Select any other section and choose **Recording controls**. Select an event and press **Record**. Use **Save demo**, **Load demo** and **Reset** for the isolated knowledge fixture. Quests retains its separate Test controls. F7 exits the demonstration. See [CHRONICLE_CONTENT_GUIDE.md](CHRONICLE_CONTENT_GUIDE.md) for registering new content.

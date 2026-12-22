@@ -20,4 +20,6 @@ static func sanitize(value: Variant, state: ValQuestState, discoveries: Dictiona
 		result.filter = clampi(value.filter, 0, 3)
 	if value.get("scroll") is int:
 		result.scroll = maxi(0, value.scroll)
+	if value.get("search") is String:
+		result.search = value.search.left(120)
 	return result

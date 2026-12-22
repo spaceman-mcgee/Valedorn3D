@@ -17,3 +17,5 @@ Valedorn uses an obsidian and charcoal interface with antique bronze borders, mu
 ## The Adventurer’s Chronicle
 
 The journal organizes discovered stories into category, named storyline, quest and objective. Completed chapters remain readable. A player can track one quest or one storyline, or pin additional entries for journal use. Story tracking follows eligible active successors and leaves narrative choices to authored interactions. Undiscovered content stays concealed and Unwritten Mysteries remain environmental unless explicitly authored as quests.
+
+The Chronicle keeps a personal history across Quests, Discoveries, Bestiary, People, Lore, Legacy and Notes. The world map records where you have been. The Chronicle records what you have learned and who you have become.

@@ -11,6 +11,7 @@ var source: ValCharacterModel3D
 var preview: ValCharacterPreview
 var character: HBoxContainer
 var journal: ValChronicleView
+var chronicle_root: ValChronicleRoot
 var tabs: Array[Button] = []
 var class_title: Label
 var equipped_label: Label
@@ -150,8 +151,9 @@ func _build_character(frame: VBoxContainer) -> void:
 	training_buttons.add_child(ValUIStyle.button("Preview skin tone", _preview_skin))
 
 func _build_journal(frame: VBoxContainer) -> void:
-	journal = ValChronicleView.new()
-	frame.add_child(journal)
+	chronicle_root = ValChronicleRoot.new()
+	frame.add_child(chronicle_root)
+	journal = chronicle_root.quests
 
 func show_page(page: int) -> void:
 	current_page = page
@@ -160,7 +162,9 @@ func show_page(page: int) -> void:
 		temporary_skin = false
 	title.text = "Character" if page == 0 else "Journal  ·  The Adventurer’s Chronicle"
 	character.visible = page == 0
-	journal.visible = page == 1
+	chronicle_root.visible = page == 1
+	if page != 1:
+		chronicle_root.flush_note()
 	for index in tabs.size():
 		tabs[index].set_pressed_no_signal(index == page)
 	preview.set_active(is_visible_in_tree() and page == 0)
@@ -170,6 +174,7 @@ func show_page(page: int) -> void:
 		journal.refresh()
 
 func close_page() -> void:
+	chronicle_root.flush_note()
 	preview.set_active(false)
 	if temporary_skin:
 		preview.model.set_skin_tint(source.appearance.skin_color, false)

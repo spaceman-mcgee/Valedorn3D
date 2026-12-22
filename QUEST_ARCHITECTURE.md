@@ -17,3 +17,5 @@ Individual tracking ends when its quest completes. Storyline tracking retains a 
 `scripts/core/game.gd` saves stable quest IDs, objectives, outcomes, flags and tracking through the existing save writer. Journal preferences have their own section for selected entry, filter, expansions and list scroll. On load, unknown IDs are ignored and tracking is revalidated. Keep published IDs stable. Renaming an already released ID requires an explicit migration before restore. Old saves without the sections load with an empty Chronicle and retain existing landmark discoveries.
 
 The debug demonstration uses a separate catalog and `user://chronicle_demo.cfg`. Quest rewards, a production dialogue bridge, repeatable quests, and canonical story content remain future authoring work.
+
+Successful quest completion, storyline completion and recorded decisions emit `ValQuestState.accomplished`. The game projects these into Legacy using stable quest-linked identities. Restoring quest state preserves its history without replaying accomplishment events.

@@ -7,8 +7,10 @@ extends Node3D
 @onready var training: ValTraining3D = $Training
 @onready var ui: ValHud3D = $HUD
 @onready var clock: ValClock3D = $Clock
+@export var chronicle_catalog: ValChronicleCatalog = preload("res://resources/chronicle/catalog.tres")
 const QUEST_CATALOG := preload("res://resources/quests/chronicle.tres")
 var quests := ValQuestState.new(QUEST_CATALOG)
+var knowledge: ValChronicleRecorder
 var journal_preferences := {}
 var discoveries := {}
 var progression := ValAdventureProgress3D.new()
@@ -41,6 +43,13 @@ func _ready() -> void:
 	world.update_at(player.global_position)
 	camera.snap()
 	training.bind(player)
+	knowledge = ValChronicleRecorder.new("%d:%d" % [ValGeography3D.VERSION, world.seed_value], func(): return clock.elapsed_days)
+	if chronicle_catalog != null:
+		for entry in chronicle_catalog.entries:
+			if entry != null and not knowledge.register(entry):
+				push_warning("Duplicate or invalid Chronicle entry: " + entry.id)
+	ui.knowledge = knowledge
+	quests.accomplished.connect(_record_quest_accomplishment)
 	quests.context = {"class_id": String(combat.class_id), "specialization_id": String(combat.specialization)}
 	ui.bind_actor(combat, discoveries, quests, journal_preferences)
 
@@ -66,7 +75,8 @@ func _process(delta: float) -> void:
 	elif training.active:
 		ui.hint.text = "Walk onto a class or specialization pad  ·  LMB attack  ·  RMB charge  ·  1 ability  ·  R refill"
 	elif _nearby_landmark() != null:
-		ui.hint.text = "E  Discover %s" % _nearby_landmark().title
+		var marker := _nearby_landmark()
+		ui.hint.text = "E  %s %s" % ["Revisit" if discoveries.has(String(marker.stable_id)) else "Discover", marker.title]
 	else:
 		ui.hint.text = "WASD Move  ·  Space Dodge  ·  I Inventory  ·  J Journal  ·  F6 Save  ·  F9 Load"
 
@@ -76,10 +86,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact") and not training.active:
 		var marker := _nearby_landmark()
 		if marker != null:
-			discoveries[String(marker.stable_id)] = marker.title
-			quests.record_event("discover:" + String(marker.stable_id))
-			progression.gain(ValAdventureProgress3D.DISCOVERY_XP)
-			_notify("Discovered %s  ·  +%d XP" % [marker.title, ValAdventureProgress3D.DISCOVERY_XP])
+			_visit_landmark(marker)
 	elif event.is_action_pressed("save"):
 		_notify("Adventure saved." if save_game() == OK else "Saving is unavailable here.")
 	elif event.is_action_pressed("restore"):
@@ -89,7 +96,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _nearby_landmark() -> ValStructure3D:
 	for marker: ValStructure3D in world.landmarks.values():
-		if not discoveries.has(String(marker.stable_id)) and player.global_position.distance_to(marker.global_position) < 3.0:
+		if marker.chronicle_eligible and player.global_position.distance_to(marker.global_position) < 3.0:
 			if ValTargeting3D.visible(player.global_position, marker.global_position, get_world_3d().direct_space_state):
 				return marker
 	return null
@@ -109,7 +116,7 @@ func save_game(path := ValSave3D.FILE) -> Error:
 		return ERR_UNAVAILABLE
 	return ValSave3D.write({"class_id": combat.class_id, "health": combat.health, "energy": combat.energy.current,
 		"clock": clock.elapsed_days, "discoveries": discoveries, "world_seed": world.seed_value,
-		"quests": quests.snapshot(), "journal_preferences": journal_preferences.duplicate(true),
+		"knowledge": knowledge.snapshot(), "knowledge_preferences": ui.knowledge_preferences.duplicate(true), "quests": quests.snapshot(), "journal_preferences": journal_preferences.duplicate(true),
 		"equipped_weapon": combat.equipment.equipped_id(),
 		"level": progression.level, "experience": progression.experience,
 		"generator_version": ValGeography3D.VERSION, "position": player.global_position}, path)
@@ -128,6 +135,13 @@ func load_game(path := ValSave3D.FILE) -> bool:
 	if not records is Dictionary or not records.values().all(func(title): return title is String):
 		return false
 	discoveries = records
+	knowledge.records.clear()
+	knowledge.notes.clear()
+	knowledge.next_note = 1
+	knowledge.restore(saved.get("knowledge", {}))
+	ui.knowledge_preferences = saved.knowledge_preferences if saved.get("knowledge_preferences") is Dictionary else {}
+	for id in discoveries:
+		knowledge.record("discover", "Discoveries:" + str(id), "", {"title": discoveries[id], "category": "Landmarks"}, -1.0)
 	var saved_quests: Variant = saved.get("quests", {})
 	quests.restore(saved_quests if saved_quests is Dictionary else {})
 	journal_preferences = ValJournalPreferences.sanitize(saved.get("journal_preferences", {}), quests, discoveries)
@@ -148,3 +162,23 @@ func load_game(path := ValSave3D.FILE) -> bool:
 	combat.discard_projectiles()
 	_place_player(point)
 	return true
+
+func _visit_landmark(marker: ValStructure3D) -> void:
+	var id := String(marker.stable_id)
+	var ref := "Discoveries:" + id
+	if discoveries.has(id):
+		knowledge.record("visit", ref)
+		_notify("Revisited " + marker.title)
+		return
+	discoveries[id] = marker.title
+	knowledge.record("discover", ref, "", {"title": marker.title, "category": marker.chronicle_category,
+		"region": marker.chronicle_region, "text": marker.chronicle_description})
+	quests.record_event("discover:" + id)
+	progression.gain(ValAdventureProgress3D.DISCOVERY_XP)
+	_notify("Discovered %s  ·  +%d XP" % [marker.title, ValAdventureProgress3D.DISCOVERY_XP])
+
+func _record_quest_accomplishment(kind: String, id: String, title: String, text: String) -> void:
+	var link := "Quests:" + ("l:" if kind == "story" else "q:") + id
+	var category := "Decisions" if kind == "decision" else "Stories"
+	knowledge.record("milestone", "Legacy:" + kind + ":" + id, "",
+		{"title": title, "text": text, "category": category, "event_type": category, "links": [link]})

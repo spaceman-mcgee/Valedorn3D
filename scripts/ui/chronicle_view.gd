@@ -18,6 +18,8 @@ var row_buttons := {}
 var summary: Label
 var heading: Label
 var filter_picker: OptionButton
+var search_field: LineEdit
+var quest_links: Callable
 var legend := false
 var debug_open := false
 var show_branches := false
@@ -42,6 +44,10 @@ func _ready() -> void:
 		prefs.scroll = 0
 		refresh())
 	left.add_child(filter_picker)
+	search_field = LineEdit.new()
+	search_field.placeholder_text = "Search discovered quests"
+	search_field.text_changed.connect(func(query): prefs.search = query; refresh())
+	left.add_child(search_field)
 	tree_scroll = _scroll(left)
 	tree = VBoxContainer.new()
 	tree.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -180,6 +186,7 @@ func refresh() -> void:
 	row_buttons.clear()
 	_clear(tree)
 	filter_picker.select(clampi(int(prefs.get("filter", 0)), 0, FILTERS.size() - 1))
+	search_field.text = str(prefs.get("search", ""))
 	var cats: Array = state.categories.values()
 	cats.sort_custom(func(a, b): return a.order < b.order)
 	var lines: Array = state.discovered_lines.keys()
@@ -192,6 +199,11 @@ func refresh() -> void:
 			if line.category_id != category.id:
 				continue
 			var list := state.known_quests(id).filter(_filter_quest)
+			var query := search_field.text.strip_edges().to_lower()
+			if not query.is_empty() and not line.title.to_lower().contains(query):
+				list = list.filter(func(key): return state.quests[key].title.to_lower().contains(query))
+				if list.is_empty():
+					continue
 			if _line_visible(id, list):
 				visible_lines.append([line, list])
 				tracked_here = tracked_here or _line_tracked(id)
@@ -199,7 +211,7 @@ func refresh() -> void:
 			continue
 		var key := "c:" + category.id
 		_row(category.title, key, 0, category.icon, ["tracked"] if tracked_here else [], category.accent)
-		if not _expanded(key):
+		if not _expanded(key) and search_field.text.is_empty():
 			continue
 		for pair in visible_lines:
 			var line: ValStoryline = pair[0]
@@ -210,7 +222,7 @@ func refresh() -> void:
 				extra.append("branching")
 			var line_key := "l:" + line.id
 			_row(line.title, line_key, 1, line.icon, extra, line.accent if line.accent.a > 0 else ValUIStyle.PARCHMENT)
-			if _expanded(line_key):
+			if _expanded(line_key) or not search_field.text.is_empty():
 				for id: String in pair[1]:
 					var icons: Array[String] = [_quest_status(id)]
 					if state.hud_quest() == id:
@@ -367,6 +379,8 @@ func _status_row(symbol: String, message: String) -> void:
 	_note(row, message).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 func _line_details(id: String) -> void:
+	if quest_links.is_valid():
+		quest_links.call(details, "Quests:l:" + id)
 	var line: ValStoryline = state.lines[id]
 	_note(details, state.categories[line.category_id].title, &"Section")
 	heading = _note(details, line.title, &"Heading")
@@ -389,6 +403,8 @@ func _line_details(id: String) -> void:
 		details.add_child(ValUIStyle.button("Track storyline", state.track_line.bind(id)))
 
 func _quest_details(id: String) -> void:
+	if quest_links.is_valid():
+		quest_links.call(details, "Quests:q:" + id)
 	var quest: ValQuestDefinition = state.quests[id]
 	var line: ValStoryline = state.lines[quest.storyline_id]
 	_note(details, "%s  /  %s" % [state.categories[line.category_id].title, line.title], &"Section")

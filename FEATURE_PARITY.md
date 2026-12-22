@@ -25,3 +25,5 @@ The themed 3D HUD uses live resource meters. A paused character screen shows the
 ## Quest journal
 
 Valedorn 3D has a hierarchical Chronicle, quest catalog, objective state, tracking, archive, pins and save integration. The debug-only catalog demonstrates all six categories. Production landmark discoveries remain field notes. Canonical quest authoring, dialogue hooks, and reward delivery remain pending.
+
+The 3D Chronicle now has seven sections, per-fact disclosure, cross-links, a Legacy timeline and persistent player notes. Landmark visits and quest accomplishments feed live records. Bestiary progression, dungeon milestones, people, documents, prices and companion events have isolated demonstration data and recorder contracts.

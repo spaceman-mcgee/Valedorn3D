@@ -16,6 +16,10 @@ var energy_value: Label
 var menu_discoveries: Dictionary
 var chronicle: ValQuestState
 var chronicle_prefs := {}
+var knowledge: ValChronicleRecorder
+var knowledge_preferences := {}
+var demo_knowledge_preferences := {}
+var knowledge_demo: ValKnowledgeDemo
 var demo_state: ValQuestState
 var demo_prefs := {}
 var demo_class_index := 0
@@ -167,6 +171,7 @@ func _update_tracker() -> void:
 	tracker.show()
 
 func _bind_chronicle() -> void:
+	menu.chronicle_root.bind(knowledge_demo.recorder if knowledge_demo != null else knowledge, knowledge_demo, demo_knowledge_preferences if knowledge_demo != null else knowledge_preferences)
 	menu.journal.bind(demo_state if demo_state != null else chronicle,
 		demo_prefs if demo_state != null else chronicle_prefs,
 		{} if demo_state != null else menu_discoveries, demo_state != null)
@@ -228,6 +233,8 @@ func set_interface_scale(value: float) -> void:
 	get_window().content_scale_factor = clampf(value, 0.85, 1.20)
 
 func _start_demo() -> void:
+	knowledge_demo = ValKnowledgeDemo.new()
+	demo_knowledge_preferences = {}
 	demo_state = ValChronicleDemo.create()
 	demo_state.changed.connect(_quest_changed)
 	demo_prefs = ValChronicleDemo.preferences()
@@ -237,6 +244,7 @@ func _start_demo() -> void:
 	open_menu(1)
 
 func _end_demo() -> void:
+	knowledge_demo = null
 	demo_state = null
 	demo_prefs.clear()
 	if menu != null:

@@ -4,6 +4,10 @@ extends Marker3D
 enum Policy { FIXED, GUARANTEED, PROBABILISTIC, CONDITIONAL }
 @export var stable_id: StringName
 @export var title: String
+@export var chronicle_eligible := true
+@export var chronicle_category := "Landmarks"
+@export var chronicle_region: String
+@export_multiline var chronicle_description: String
 @export var scene: PackedScene
 @export var policy := Policy.FIXED
 @export_range(1, 343) var chance_denominator := 7
