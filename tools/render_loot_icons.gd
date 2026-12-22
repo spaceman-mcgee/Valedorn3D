@@ -1,5 +1,5 @@
 extends SceneTree
-## Launch with a graphical Godot display to render the current catalog.
+## Launch with a graphical Godot display. Pass item IDs after -- to render a subset.
 
 func _initialize() -> void:
 	call_deferred("render")
@@ -43,8 +43,16 @@ func render() -> void:
 	world.add_child(camera)
 	camera.look_at(Vector3.ZERO)
 	camera.current = true
+	var selected := OS.get_cmdline_user_args()
+	for id in selected:
+		if ValLootLedger3D.CATALOG.item(id) == null:
+			push_error("Unknown loot item: " + id)
+			quit(1)
+			return
 	var status := 0
 	for item in ValLootLedger3D.CATALOG.items:
+		if not selected.is_empty() and item.id not in selected:
+			continue
 		var pivot := Node3D.new()
 		world.add_child(pivot)
 		item.visual.mount(pivot)
