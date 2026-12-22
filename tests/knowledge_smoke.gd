@@ -57,6 +57,18 @@ func run() -> void:
 	check(game.load_game(path), "Cannot load adventure")
 	check(game.knowledge.notes.get("1", {}).get("text") == "A plain-text note.", "Note failed round trip")
 	check(game.knowledge.records.size() == 1, "Landmark failed round trip")
+	var legacy := ValSave3D.read(path)
+	legacy.erase("knowledge")
+	legacy.erase("knowledge_preferences")
+	check(ValSave3D.write(legacy, "user://knowledge_old_fixture.cfg") == OK, "Cannot write old save fixture")
+	check(game.load_game("user://knowledge_old_fixture.cfg"), "Old save failed")
+	check(game.knowledge.notes.is_empty() and game.knowledge.records.size() == 1, "Old save fabricated history or lost the landmark")
+	var migrated: Dictionary = game.knowledge.records.values()[0]
+	check(migrated.first == -1.0, "Unknown legacy date was fabricated")
+	check(ValSave3D.write({"knowledge": recorder.snapshot()}, "user://knowledge_demo_fixture.cfg") == OK, "Cannot write demo fixture")
+	var restored_demo := ValKnowledgeDemo.new()
+	check(restored_demo.recorder.restore(ValSave3D.read("user://knowledge_demo_fixture.cfg").knowledge), "Demo snapshot failed")
+	check(restored_demo.recorder.records[ref].defeats == 1, "Demo defeat count failed round trip")
 	if not failed:
 		print("PASS Knowledge. Seven sections, authored disclosure, stable occurrences, links, real landmarks, and isolated note persistence.")
 	quit(1 if failed else 0)
