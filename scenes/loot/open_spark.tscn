@@ -1,0 +1,27 @@
+[gd_scene load_steps=4 format=3]
+
+[sub_resource type="StandardMaterial3D" id="SparkMaterial"]
+shading_mode = 0
+albedo_color = Color(0.89, 0.72, 0.44, 1)
+
+[sub_resource type="BoxMesh" id="Spark"]
+material = SubResource("SparkMaterial")
+size = Vector3(0.035, 0.035, 0.035)
+
+[sub_resource type="Curve" id="Fade"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="OpeningSpark" type="CPUParticles3D"]
+emitting = true
+one_shot = true
+amount = 9
+lifetime = 0.38
+explosiveness = 1.0
+direction = Vector3(0, 1, 0)
+spread = 58.0
+gravity = Vector3(0, -3, 0)
+initial_velocity_min = 0.6
+initial_velocity_max = 1.8
+scale_amount_curve = SubResource("Fade")
+mesh = SubResource("Spark")

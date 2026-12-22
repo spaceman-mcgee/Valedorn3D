@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ValLootCatalog3D" format=3]
+[ext_resource type="Script" path="res://scripts/loot/catalog.gd" id="catalog"]
+[ext_resource type="Resource" path="res://resources/loot/bronze.tres" id="bronze"]
+[ext_resource type="Resource" path="res://resources/loot/silver.tres" id="silver"]
+[ext_resource type="Resource" path="res://resources/loot/gold.tres" id="gold"]
+[ext_resource type="Resource" path="res://resources/loot/emerald.tres" id="emerald"]
+[ext_resource type="Resource" path="res://resources/loot/ruby.tres" id="ruby"]
+[ext_resource type="Resource" path="res://resources/loot/sapphire.tres" id="sapphire"]
+[resource]
+script = ExtResource("catalog")
+items = [ExtResource("bronze"), ExtResource("silver"), ExtResource("gold"), ExtResource("emerald"), ExtResource("ruby"), ExtResource("sapphire")]

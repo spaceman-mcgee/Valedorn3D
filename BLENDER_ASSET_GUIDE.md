@@ -12,3 +12,5 @@ For characters, assign the wrapper scene on **Player → Visual → Body Model**
 See the [weapon asset guide](WEAPON_ASSET_GUIDE.md) for grip alignment, weapon definitions and icon rendering.
 
 For the shared body wrapper used by gameplay and inventory, see [Character visual guide](CHARACTER_VISUAL_GUIDE.md). For rigid fits, skin binding, masking, and icons, see [Equipment asset guide](EQUIPMENT_ASSET_GUIDE.md).
+
+For treasure models, use [ITEM_ASSET_GUIDE.md](ITEM_ASSET_GUIDE.md). To replace the placeholder chest mesh and hinge, follow [LOOT_SYSTEM_GUIDE.md](LOOT_SYSTEM_GUIDE.md).

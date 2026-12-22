@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dyfl3fgkk1of4"
-path="res://.godot/imported/sapphire.glb-fd1b63a046b74caf18761e6ff5e1a037.scn"
+uid="uid://dk7aiw5xa3kve"
+path="res://.godot/imported/ruby.glb-47737c43a5fc0b462148152f301aa809.scn"
 
 [deps]
 
-source_file="res://sapphire.glb"
-dest_files=["res://.godot/imported/sapphire.glb-fd1b63a046b74caf18761e6ff5e1a037.scn"]
+source_file="res://assets/items/gemstones/ruby.glb"
+dest_files=["res://.godot/imported/ruby.glb-47737c43a5fc0b462148152f301aa809.scn"]
 
 [params]
 

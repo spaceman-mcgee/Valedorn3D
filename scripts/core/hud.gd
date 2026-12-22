@@ -24,6 +24,10 @@ var demo_state: ValQuestState
 var demo_prefs := {}
 var demo_class_index := 0
 var demo_specialization_index := 0
+var loot: ValLootLedger3D
+var adventure_loot: ValLootLedger3D
+var receipts: VBoxContainer
+var receipt_rows := {}
 var tracker: PanelContainer
 var tracker_text: Label
 @export var reduced_motion := false
@@ -82,6 +86,11 @@ func _ready() -> void:
 	tracker_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	track_row.add_child(tracker_text)
 	tracker.hide()
+
+	receipts = VBoxContainer.new()
+	screen.add_child(receipts)
+	receipts.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	receipts.position = Vector2(36, 225)
 
 	var footer := VBoxContainer.new()
 	screen.add_child(footer)
@@ -190,6 +199,7 @@ func open_menu(page: int) -> void:
 		screen.add_child(menu)
 		menu.close_requested.connect(close_menu)
 		menu.build(actor)
+		menu.chronicle_root.adventure_loot = adventure_loot
 		menu.journal.demo_request.connect(_demo_action)
 	if not menu.visible or not get_tree().paused:
 		if actor.charging or actor.guarding:
@@ -199,6 +209,7 @@ func open_menu(page: int) -> void:
 		if not reduced_motion:
 			menu.modulate.a = 0.0
 			menu.create_tween().tween_property(menu, "modulate:a", 1.0, 0.13)
+	menu.bind_loot(loot)
 	menu.show_page(page)
 	if page == 1:
 		_bind_chronicle()
@@ -376,3 +387,36 @@ func _demo_finish_chain(id: String) -> void:
 				demo_state.set_flag(flag)
 			demo_state.advance(id, objective.id, objective.target)
 	demo_state.complete(id)
+
+func show_loot_receipt(item: ValLootItem3D, amount: int) -> void:
+	var data: Dictionary = receipt_rows.get(item.id, {})
+	if data.is_empty():
+		var panel := PanelContainer.new()
+		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		receipts.add_child(panel)
+		var row := HBoxContainer.new()
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		panel.add_child(row)
+		if item.visual != null and item.visual.icon != null:
+			row.add_child(ValChronicleIcons.image(item.visual.icon, 32))
+		var label := ValUIStyle.label("")
+		row.add_child(label)
+		data = {"panel": panel, "label": label, "amount": 0, "tween": null}
+		receipt_rows[item.id] = data
+	elif data.tween != null:
+		data.tween.kill()
+	data.amount += amount
+	data.label.text = "+%d %s%s" % [data.amount, item.title, "s" if data.amount != 1 else ""]
+	data.panel.modulate.a = 1.0 if reduced_motion else 0.0
+	var tween := create_tween()
+	data.tween = tween
+	if not reduced_motion:
+		tween.tween_property(data.panel, "modulate:a", 1.0, 0.14)
+	tween.tween_interval(2.0)
+	if not reduced_motion:
+		tween.tween_property(data.panel, "modulate:a", 0.0, 0.23)
+	tween.tween_callback(_remove_receipt.bind(item.id))
+
+func _remove_receipt(id: String) -> void:
+	receipt_rows[id].panel.queue_free()
+	receipt_rows.erase(id)

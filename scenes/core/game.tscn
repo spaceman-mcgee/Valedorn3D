@@ -13,7 +13,18 @@
 [ext_resource type="Script" path="res://scripts/core/hud.gd" id="9"]
 [ext_resource type="Script" path="res://scripts/core/game_clock.gd" id="10"]
 
+[sub_resource type="ProceduralSkyMaterial" id="ReflectionMaterial"]
+sky_top_color = Color(0.55, 0.64, 0.74, 1)
+sky_horizon_color = Color(0.82, 0.78, 0.68, 1)
+ground_horizon_color = Color(0.48, 0.45, 0.38, 1)
+ground_bottom_color = Color(0.24, 0.26, 0.22, 1)
+
+[sub_resource type="Sky" id="ReflectionSky"]
+sky_material = SubResource("ReflectionMaterial")
+
 [sub_resource type="Environment" id="Environment"]
+sky = SubResource("ReflectionSky")
+reflected_light_source = 2
 background_mode = 1
 background_color = Color(0.14, 0.20, 0.21, 1)
 ambient_light_source = 3

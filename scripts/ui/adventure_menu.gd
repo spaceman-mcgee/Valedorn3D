@@ -26,6 +26,9 @@ var entry_title: Label:
 var armor_slot: Label
 var training_buttons: HBoxContainer
 var current_page := 0
+var loot: ValLootLedger3D
+var wallet_row: HBoxContainer
+var treasure_row: FlowContainer
 var displayed_weapon: ValWeaponDefinition3D
 var title: Label
 var temporary_skin := false
@@ -122,6 +125,10 @@ func _build_character(frame: VBoxContainer) -> void:
 			armor_slot = value
 	right.add_child(HSeparator.new())
 	right.add_child(ValUIStyle.label("Inventory", &"Section"))
+	wallet_row = HBoxContainer.new()
+	right.add_child(wallet_row)
+	treasure_row = HFlowContainer.new()
+	right.add_child(treasure_row)
 	var item_row := HBoxContainer.new()
 	right.add_child(item_row)
 	item_slot = ValUIStyle.button("", _inspect_weapon)
@@ -231,3 +238,35 @@ func _preview_skin() -> void:
 	if combat.training:
 		temporary_skin = not temporary_skin
 		preview.model.set_skin_tint(Color("#8e5c44") if temporary_skin else source.appearance.skin_color, false)
+
+func bind_loot(ledger: ValLootLedger3D) -> void:
+	if loot != ledger:
+		if loot != null:
+			loot.changed.disconnect(_refresh_loot)
+		loot = ledger
+		if loot != null:
+			loot.changed.connect(_refresh_loot)
+	_refresh_loot()
+
+func _refresh_loot() -> void:
+	for container in [wallet_row, treasure_row]:
+		for child in container.get_children():
+			container.remove_child(child)
+			child.queue_free()
+	if loot == null:
+		return
+	for id in ["gold", "silver", "bronze"]:
+		_treasure_label(wallet_row, ValLootLedger3D.CATALOG.item(id), loot.wallet[id], id.capitalize())
+	for stack in loot.stacks:
+		var item := ValLootLedger3D.CATALOG.item(stack.id)
+		if item != null:
+			_treasure_label(treasure_row, item, stack.amount, item.title)
+
+func _treasure_label(parent: Control, item: ValLootItem3D, amount: int, title: String) -> void:
+	var row := HBoxContainer.new()
+	parent.add_child(row)
+	if item != null and item.visual != null and item.visual.icon != null:
+		row.add_child(ValChronicleIcons.image(item.visual.icon, 30))
+	var label := ValUIStyle.label("%s %d" % [title, amount], &"Muted")
+	label.tooltip_text = item.description if item != null else ""
+	row.add_child(label)

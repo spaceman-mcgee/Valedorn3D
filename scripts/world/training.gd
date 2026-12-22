@@ -10,6 +10,7 @@ var combat: ValPlayerCombat3D
 var snapshot := {}
 var last_pad := -1
 var specialization_pad := -1
+var treasure_lane := false
 var targets: Array[ValTarget3D] = []
 var active: bool:
 	get: return not snapshot.is_empty()
@@ -55,6 +56,9 @@ func _physics_process(_delta: float) -> void:
 		_enter_training()
 		if not active:
 			return
+	var inspecting_treasure := point.x >= 8.0
+	if treasure_lane != inspecting_treasure:
+		_set_treasure_lane(inspecting_treasure)
 	var pad := _pad_at(point, 28.0, -6.0, 4)
 	if pad >= 0 and pad != last_pad:
 		combat.discard_projectiles()
@@ -91,6 +95,8 @@ func _enter_training() -> void:
 	combat.refill()
 
 func _leave_training() -> void:
+	if treasure_lane:
+		_set_treasure_lane(false)
 	combat.equipment.set_training_layer(null)
 	combat.refill()
 	combat.discard_projectiles()
@@ -127,3 +133,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if starter != null:
 		combat.equipment.equip(&"" if combat.equipment.equipped_id() != &"" else starter.id)
 		get_viewport().set_input_as_handled()
+
+func _set_treasure_lane(enabled: bool) -> void:
+	treasure_lane = enabled
+	for target in targets:
+		if target.home.x > 0.0:
+			target.attacks = not enabled
+			target.windup = 0.0

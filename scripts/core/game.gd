@@ -13,6 +13,9 @@ var quests := ValQuestState.new(QUEST_CATALOG)
 var knowledge: ValChronicleRecorder
 var journal_preferences := {}
 var discoveries := {}
+var loot := ValLootLedger3D.new()
+var treasure_station: ValTreasureStation3D
+var chest_prompt: ValTreasureChest3D
 var progression := ValAdventureProgress3D.new()
 var status_message := ""
 var message_left := 0.0
@@ -21,7 +24,7 @@ var starting_position := Vector3.ZERO
 func _enter_tree() -> void:
 	for binding in [["move_left", KEY_A], ["move_right", KEY_D], ["move_forward", KEY_W],
 			["move_back", KEY_S], ["dodge", KEY_SPACE], ["ability", KEY_1], ["interact", KEY_E],
-			["journal", KEY_J], ["chronicle_demo", KEY_F7], ["inventory", KEY_I], ["save", KEY_F6], ["restore", KEY_F9], ["refill", KEY_R]]:
+			["journal", KEY_J], ["chronicle_demo", KEY_F7], ["inventory", KEY_I], ["save", KEY_F6], ["restore", KEY_F9], ["refill", KEY_R], ["reset_treasure", KEY_Y]]:
 		var event := InputEventKey.new()
 		event.physical_keycode = binding[1]
 		_register(binding[0], event)
@@ -42,6 +45,9 @@ func _ready() -> void:
 	world.target = player
 	world.update_at(player.global_position)
 	camera.snap()
+	loot.received.connect(ui.show_loot_receipt)
+	ui.loot = loot
+	ui.adventure_loot = loot
 	training.bind(player)
 	knowledge = ValChronicleRecorder.new("%d:%d" % [ValGeography3D.VERSION, world.seed_value], func(): return clock.elapsed_days)
 	if chronicle_catalog != null:
@@ -57,6 +63,8 @@ func _exit_tree() -> void:
 	get_tree().paused = false
 
 func _process(delta: float) -> void:
+	_update_treasure_station()
+	chest_prompt = _nearby_chest()
 	if combat.health <= 0.0:
 		var point := Vector3(0, 0.15, 26.0) if training.active else starting_position
 		_place_player(point)
@@ -72,6 +80,10 @@ func _process(delta: float) -> void:
 		clock.day, hour, clock.minutes % 60, "  ·  Training" if training.active else ""]
 	if message_left > 0.0:
 		ui.hint.text = status_message
+	elif chest_prompt != null:
+		ui.hint.text = "E  Open chest"
+	elif training.active and player.global_position.x > 8.0:
+		ui.hint.text = "Treasure testing  ·  Walk near loot to collect  ·  I Inventory  ·  Y Reset"
 	elif training.active:
 		ui.hint.text = "Walk onto a class or specialization pad  ·  LMB attack  ·  RMB charge  ·  1 ability  ·  R refill"
 	elif _nearby_landmark() != null:
@@ -83,14 +95,19 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_echo():
 		return
-	if event.is_action_pressed("interact") and not training.active:
-		var marker := _nearby_landmark()
+	if event.is_action_pressed("interact"):
+		var chest := _nearby_chest()
+		if chest != null and chest.interact(player):
+			return
+		var marker := _nearby_landmark() if not training.active else null
 		if marker != null:
 			_visit_landmark(marker)
 	elif event.is_action_pressed("save"):
 		_notify("Adventure saved." if save_game() == OK else "Saving is unavailable here.")
 	elif event.is_action_pressed("restore"):
 		_notify("Adventure restored." if load_game() else "No compatible adventure to restore.")
+	elif event.is_action_pressed("reset_treasure") and is_instance_valid(treasure_station):
+		treasure_station.reset()
 	elif event.is_action_pressed("refill") and training.active:
 		combat.refill()
 
@@ -117,7 +134,7 @@ func save_game(path := ValSave3D.FILE) -> Error:
 	return ValSave3D.write({"class_id": combat.class_id, "health": combat.health, "energy": combat.energy.current,
 		"clock": clock.elapsed_days, "discoveries": discoveries, "world_seed": world.seed_value,
 		"knowledge": knowledge.snapshot(), "knowledge_preferences": ui.knowledge_preferences.duplicate(true), "quests": quests.snapshot(), "journal_preferences": journal_preferences.duplicate(true),
-		"equipped_weapon": combat.equipment.equipped_id(),
+		"equipped_weapon": combat.equipment.equipped_id(), "loot": loot.snapshot(),
 		"level": progression.level, "experience": progression.experience,
 		"generator_version": ValGeography3D.VERSION, "position": player.global_position}, path)
 
@@ -161,6 +178,10 @@ func load_game(path := ValSave3D.FILE) -> bool:
 	combat.energy.current = saved.get("energy", combat.energy.maximum)
 	combat.discard_projectiles()
 	_place_player(point)
+	loot.restore(saved.get("loot", {}))
+	for chest in get_tree().get_nodes_in_group("treasure_chest"):
+		if chest.ledger == loot:
+			chest.refresh()
 	return true
 
 func _visit_landmark(marker: ValStructure3D) -> void:
@@ -182,3 +203,35 @@ func _record_quest_accomplishment(kind: String, id: String, title: String, text:
 	var category := "Decisions" if kind == "decision" else "Stories"
 	knowledge.record("milestone", "Legacy:" + kind + ":" + id, "",
 		{"title": title, "text": text, "category": category, "event_type": category, "links": [link]})
+
+func _update_treasure_station() -> void:
+	if training.active and not is_instance_valid(treasure_station):
+		treasure_station = ValTreasureStation3D.new()
+		training.add_child(treasure_station)
+		treasure_station.build(player, world)
+		treasure_station.ledger.received.connect(ui.show_loot_receipt)
+		ui.loot = treasure_station.ledger
+	elif not training.active and is_instance_valid(treasure_station):
+		training.remove_child(treasure_station)
+		treasure_station.queue_free()
+		treasure_station = null
+		ui.loot = loot
+
+func _nearby_chest() -> ValTreasureChest3D:
+	var closest: ValTreasureChest3D
+	var best := INF
+	for chest: ValTreasureChest3D in get_tree().get_nodes_in_group("treasure_chest"):
+		var distance := player.global_position.distance_squared_to(chest.global_position)
+		if distance > 144:
+			continue
+		if chest.ledger == null:
+			chest.bind(loot, player, world.seed_value)
+		if distance >= best or not chest.can_open(player):
+			continue
+		var eye := player.global_position + Vector3.UP * 0.8
+		var target := chest.global_position + Vector3.UP * 0.78
+		var ray := PhysicsRayQueryParameters3D.create(eye, target, 1, [chest.get_rid()])
+		if player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+			closest = chest
+			best = distance
+	return closest

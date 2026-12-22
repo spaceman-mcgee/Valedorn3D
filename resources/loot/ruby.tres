@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ValLootItem3D" format=3]
+
+[ext_resource type="Script" path="res://scripts/loot/item.gd" id="item"]
+[ext_resource type="Script" path="res://scripts/loot/visual.gd" id="visual"]
+[ext_resource type="PackedScene" path="res://assets/items/gemstones/ruby.glb" id="model"]
+
+[ext_resource type="Texture2D" path="res://assets/items/icons/ruby.png" id="icon"]
+
+[sub_resource type="Resource" id="Visual"]
+script = ExtResource("visual")
+model = ExtResource("model")
+icon = ExtResource("icon")
+display_height = 0.34
+
+[resource]
+script = ExtResource("item")
+id = "ruby"
+title = "Ruby"
+description = "A trade commodity."
+category = "gemstone"
+base_value = 14
+visual = SubResource("Visual")

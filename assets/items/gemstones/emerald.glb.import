@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b3ixwl17k2obn"
-path="res://.godot/imported/goldpiece.glb-ae15c8f4eccd7627d40e6fd0ba31e52c.scn"
+uid="uid://b7ugdi8uoh4mm"
+path="res://.godot/imported/emerald.glb-f92c8eb7e51f2e651b3a96f597602cb9.scn"
 
 [deps]
 
-source_file="res://goldpiece.glb"
-dest_files=["res://.godot/imported/goldpiece.glb-ae15c8f4eccd7627d40e6fd0ba31e52c.scn"]
+source_file="res://assets/items/gemstones/emerald.glb"
+dest_files=["res://.godot/imported/emerald.glb-f92c8eb7e51f2e651b3a96f597602cb9.scn"]
 
 [params]
 

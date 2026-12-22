@@ -6,6 +6,7 @@ const ICONS := ["side", "compass", "paw", "people", "main", "medal", "quill"]
 const COLORS := ["#C4AA76", "#8CA9B5", "#91A684", "#B47B65", "#CDBB97", "#C4AA76", "#B49B76"]
 var quests: ValChronicleView
 var recorder: ValChronicleRecorder
+var adventure_loot: ValLootLedger3D
 var demo: ValKnowledgeDemo
 var section := "Quests"
 var preferences := {}
@@ -342,6 +343,15 @@ func _legacy() -> void:
 			elif key.begins_with("Legacy:story:") or row.category == "Stories":
 				stories += 1
 		_label(detail, "%d places discovered  ·  %d recorded defeats  ·  %d stories completed  ·  %d dungeons conquered" % [locations, defeats, stories, dungeons])
+		if adventure_loot != null and demo == null and adventure_loot.totals.chests > 0:
+			_label(detail, "Treasure chests opened  ·  %d" % adventure_loot.totals.chests)
+			var receipts := PackedStringArray()
+			for id in adventure_loot.totals.received:
+				var item := ValLootLedger3D.CATALOG.item(id)
+				if item != null:
+					receipts.append("%s %d" % [item.title, adventure_loot.totals.received[id]])
+			if not receipts.is_empty():
+				_label(detail, "Treasure collected  ·  " + "  /  ".join(receipts))
 	if filter.selected == 1:
 		_label(detail, "The Story So Far", &"Section")
 		var keys: Array = recorder.records.keys().filter(func(key): return key.begins_with("Legacy:"))

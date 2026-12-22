@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dsbavl4pioodx"
-path="res://.godot/imported/silverpiece.glb-07dd0646614ed64ebf75a74fc0916cd1.scn"
+uid="uid://c7bucmepybryj"
+path="res://.godot/imported/silverpiece.glb-1b098de8409ac57ecaf6aceda859dd91.scn"
 
 [deps]
 
-source_file="res://silverpiece.glb"
-dest_files=["res://.godot/imported/silverpiece.glb-07dd0646614ed64ebf75a74fc0916cd1.scn"]
+source_file="res://assets/items/currency/silverpiece.glb"
+dest_files=["res://.godot/imported/silverpiece.glb-1b098de8409ac57ecaf6aceda859dd91.scn"]
 
 [params]
 

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://byrhjs6iqmhol"
-path="res://.godot/imported/bronzepiece.glb-a6de803a2bfc8e09a9924f5ee2dbf1b8.scn"
+uid="uid://cyvep1s7pw4jg"
+path="res://.godot/imported/bronzepiece.glb-6be3e4224aa5bff83df69f97f4ee2cef.scn"
 
 [deps]
 
-source_file="res://bronzepiece.glb"
-dest_files=["res://.godot/imported/bronzepiece.glb-a6de803a2bfc8e09a9924f5ee2dbf1b8.scn"]
+source_file="res://assets/items/currency/bronzepiece.glb"
+dest_files=["res://.godot/imported/bronzepiece.glb-6be3e4224aa5bff83df69f97f4ee2cef.scn"]
 
 [params]
 

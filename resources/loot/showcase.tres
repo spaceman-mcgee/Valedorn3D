@@ -1,0 +1,5 @@
+[gd_resource type="Resource" script_class="ValLootTable3D" format=3]
+[ext_resource type="Script" path="res://scripts/loot/table.gd" id="1"]
+[resource]
+script = ExtResource("1")
+guaranteed = Dictionary[String, int]({"bronze": 1, "silver": 1, "gold": 1, "emerald": 1, "ruby": 1, "sapphire": 1})
