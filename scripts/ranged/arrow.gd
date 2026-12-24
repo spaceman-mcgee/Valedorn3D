@@ -1,0 +1,92 @@
+class_name ValSweptArrow3D
+extends Node3D
+
+signal swept(from: Vector3, to: Vector3)
+signal impacted(point: Vector3, target: Node, damaged: bool)
+
+var data: ValArrowData3D
+var tip: Node3D
+var velocity := Vector3.ZERO
+var damage := 0.0
+var remaining := 0.0
+var exclusions: Array[RID] = []
+var flying := false
+var spent := false
+@onready var visual: Node3D = $Visual
+
+func _ready() -> void:
+	set_physics_process(false)
+
+func configure(ammunition: ValArrowData3D) -> bool:
+	if data != null or ammunition == null or ammunition.model == null:
+		push_error("Arrow requires a fresh instance and an imported ammunition model.")
+		return false
+	var imported := ammunition.model.instantiate() as Node3D
+	if imported == null:
+		push_error("Arrow model must have a Node3D root.")
+		return false
+	visual.add_child(imported)
+	var origin := imported.find_child(String(ammunition.nock_origin_name), true, false) as Node3D
+	tip = imported.find_child(String(ammunition.tip_name), true, false) as Node3D
+	if origin == null or tip == null:
+		push_error("Arrow GLB is missing its configured nock origin or ArrowTip.")
+		return false
+	imported.position -= visual.to_local(origin.global_position)
+	if to_local(tip.global_position).z >= -0.001:
+		push_error("ArrowTip must lie ahead of the nock after the +90 degree visual correction.")
+		return false
+	data = ammunition
+	return true
+
+func launch(speed: float, amount: float, ignored: Array[RID]) -> void:
+	if data == null or flying or spent:
+		return
+	exclusions = ignored.duplicate()
+	velocity = -global_basis.z.normalized() * speed
+	damage = amount
+	remaining = data.lifetime
+	flying = true
+	set_physics_process(true)
+
+func _physics_process(delta: float) -> void:
+	remaining -= delta
+	if remaining <= 0.0:
+		queue_free()
+		return
+	if not flying:
+		return
+	var old_tip := tip.global_position
+	var offset := to_local(old_tip)
+	var gravity := Vector3.DOWN * data.gravity
+	var next_velocity := velocity + gravity * delta
+	var next_transform := global_transform
+	next_transform.origin += (velocity + next_velocity) * (0.5 * delta)
+	if not next_velocity.is_zero_approx():
+		var forward := next_velocity.normalized()
+		var up := Vector3.RIGHT if absf(forward.dot(Vector3.UP)) > 0.999 else Vector3.UP
+		next_transform.basis = Basis.looking_at(forward, up).scaled_local(global_basis.get_scale())
+	var next_tip := next_transform * offset
+	var query := PhysicsRayQueryParameters3D.create(old_tip, next_tip, data.collision_mask, exclusions)
+	query.collide_with_areas = true
+	query.hit_from_inside = true
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if not swept.get_connections().is_empty():
+		swept.emit(old_tip, hit.get("position", next_tip))
+	velocity = next_velocity
+	if hit.is_empty():
+		global_transform = next_transform
+		return
+	flying = false
+	spent = true
+	next_transform.origin += (hit.position as Vector3) - next_tip
+	global_transform = next_transform
+	remaining = data.impact_lifetime
+	var receiver := hit.collider as Node
+	while receiver != null and not receiver.has_method("receive_hit"):
+		receiver = receiver.get_parent()
+	var damaged := false
+	if receiver != null:
+		damaged = receiver.receive_hit(damage, velocity.normalized() * 1.8) == true
+	impacted.emit(hit.position, hit.collider, damaged)
+	if remaining <= 0.0:
+		queue_free()
