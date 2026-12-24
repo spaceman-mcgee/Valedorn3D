@@ -6,6 +6,7 @@ extends Node3D
 @export var animation_player_path: NodePath
 @export var animation_tree_path: NodePath
 @export var equipment_socket_path: NodePath
+@export var left_grip_path: NodePath
 @export var equipment_model: PackedScene
 signal appearance_changed
 
@@ -13,6 +14,7 @@ signal appearance_changed
 var layers: ValCharacterLayers3D
 var body_instance: Node3D
 var weapon_mount: Node3D
+var left_grip: Node3D
 var weapon_visual: Node3D
 var held_definition: ValWeaponDefinition3D
 var held_fallback := false
@@ -29,6 +31,7 @@ func _ready() -> void:
 		animation_tree_path = appearance.animation_tree_path
 		equipment_socket_path = appearance.equipment_sockets.get(&"main_hand", NodePath())
 	var socket: Node3D = $MainHand
+	left_grip = $LeftGrip
 	body_instance = self
 	if body_model != null:
 		var body := body_model.instantiate() as Node3D
@@ -51,6 +54,10 @@ func _ready() -> void:
 			var authored_socket := body.get_node_or_null(equipment_socket_path) as Node3D
 			if authored_socket != null:
 				socket = authored_socket
+		if not left_grip_path.is_empty():
+			var authored_left := body.get_node_or_null(left_grip_path) as Node3D
+			if authored_left != null:
+				left_grip = authored_left
 
 	weapon_mount = Node3D.new()
 	weapon_mount.name = "WeaponMount"

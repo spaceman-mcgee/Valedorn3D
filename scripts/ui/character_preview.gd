@@ -26,7 +26,7 @@ func bind_source(source: ValCharacterModel3D) -> void:
 	reset_view()
 
 func reflect_equipment(equipment: ValPlayerEquipment3D) -> void:
-	model.show_weapon(equipment.active_weapon, equipment.current_class != &"warrior")
+	model.show_weapon(equipment.active_weapon, equipment.uses_placeholder_weapon())
 	model.show_layers(equipment.training_layers)
 
 func set_active(active: bool) -> void:

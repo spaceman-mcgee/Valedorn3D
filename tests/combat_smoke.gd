@@ -102,6 +102,11 @@ func run() -> void:
 	if not is_instance_valid(bow) or not bow.valid:
 		fail("The Ranger pad did not equip the imported Training Bow")
 		return
+	var character := player.get_node("Visual") as ValCharacterModel3D
+	if character.body_instance == character or character.left_grip.get_parent() is not BoneAttachment3D \
+			or bow.get_parent() != character.left_grip or character.fallback_weapon.visible:
+		fail("The Ranger must use the imported model, a rig-mounted left-hand bow and no placeholder bar")
+		return
 	if not combat.primary() or not is_instance_valid(bow.arrow) or get_nodes_in_group("player_projectile").size() != 0:
 		fail("Ranger primary did not nock one arrow")
 		return

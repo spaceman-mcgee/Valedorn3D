@@ -4,7 +4,7 @@ Open `scenes/ranged/bow_testing_ground.tscn` and run it with **F6** in Godot. Ai
 
 ## Training Grounds in the main game
 
-Run the main game with **F5**, follow the south trail to the Training Grounds, and step onto the green **Ranger** pad. The Training Bow mounts at a temporary offset on the character visual. Hold **LMB** and release for the standalone bow's draw-dependent shot. **RMB** retains the Ranger charged shot and **1** retains multishot. Both fire the imported Wooden Arrow with the existing Ranger costs and attack tuning. Dodge and menu entry cancel a nocked draw. Changing class or leaving training clears the bow and its arrows. The pad keeps its existing temporary-loadout rules.
+Run the main game with **F5**, follow the south trail to the Training Grounds, and step onto the green **Ranger** pad. The Training Bow mounts on the imported player rig’s left forearm attachment, with its grip positioned in the palm. The Ranger leaves the right hand empty. Hold **LMB** and release for the standalone bow's draw-dependent shot. **RMB** retains the Ranger charged shot and **1** retains multishot. Both fire the imported Wooden Arrow with the existing Ranger costs and attack tuning. Dodge and menu entry cancel a nocked draw. Changing class or leaving training clears the bow and its arrows. The pad keeps its existing temporary-loadout rules.
 
 ## Asset orientation and placement
 

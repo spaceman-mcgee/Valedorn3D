@@ -324,11 +324,11 @@ func set_training_bow(enabled: bool) -> void:
 		discard_projectiles()
 		return
 	var bow := BOW_SCENE.instantiate() as ValModularBow3D
-	bow.position = Vector3(0.27, 0.96, -0.28)
 	bow.data = TRAINING_BOW
 	bow.projectile_container = get_tree().current_scene
 	bow.firing_entity = avatar
-	avatar.get_node("Visual").add_child(bow)
+	var character := avatar.get_node("Visual") as ValCharacterModel3D
+	character.left_grip.add_child(bow)
 	bow.arrow_fired.connect(_register_bow_projectile)
 	training_bow = bow
 

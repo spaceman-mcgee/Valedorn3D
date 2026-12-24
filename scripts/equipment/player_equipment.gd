@@ -29,7 +29,7 @@ func equip(id: StringName) -> bool:
 		if selected == null:
 			return false
 	active_weapon = selected
-	visual.show_weapon(selected, current_class != &"warrior")
+	visual.show_weapon(selected, uses_placeholder_weapon())
 	changed.emit()
 	return true
 
@@ -43,3 +43,6 @@ func set_training_layer(layer: ValEquipmentVisual3D) -> void:
 		training_layers.append(layer)
 	visual.show_layers(training_layers)
 	changed.emit()
+
+func uses_placeholder_weapon() -> bool:
+	return current_class in [&"magister", &"hierophant"]
