@@ -8,6 +8,8 @@ signal changed
 const CLASSES := [&"warrior", &"ranger", &"magister", &"hierophant"]
 const COOLDOWN := 0.38
 const CHARGE_LIMIT := 0.85
+const BOW_SCENE := preload("res://scenes/ranged/bow.tscn")
+const TRAINING_BOW := preload("res://resources/ranged/training_bow.tres")
 const PROFILES := {
 	&"warrior": preload("res://resources/classes/warrior.tres"),
 	&"ranger": preload("res://resources/classes/ranger.tres"),
@@ -21,12 +23,16 @@ var health := 100.0
 var class_id := &"warrior":
 	set(value):
 		class_id = value
+		if value != &"ranger":
+			set_training_bow(false)
 		if equipment != null:
 			equipment.use_class(profile)
 var profile: ValClassProfile3D:
 	get: return PROFILES[class_id]
 var specialization := &""
 var training := false
+var training_bow: ValModularBow3D
+var drawing_primary := false
 var charging := false
 var guarding := false
 var charge := 0.0
@@ -58,11 +64,21 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	recovery = maxf(0.0, recovery - delta)
 	combo_left = maxf(0.0, combo_left - delta)
-	energy.advance(delta, charging or guarding or beam_left > 0.0)
+	energy.advance(delta, charging or drawing_primary or guarding or beam_left > 0.0)
 	if avatar.dodge_left > 0.0:
 		_cancel_actions()
 		return
 	_update_attack(delta)
+	if is_instance_valid(training_bow):
+		_aim_training_bow()
+		if drawing_primary:
+			if Input.is_action_pressed("attack"):
+				training_bow.update_draw(delta)
+			else:
+				release_primary_bow()
+			return
+		if not charging:
+			training_bow.update_draw(delta)
 	if guarding:
 		guard_age += delta
 		if not Input.is_action_pressed("attack_alt"):
@@ -75,6 +91,8 @@ func _physics_process(delta: float) -> void:
 			release_charge()
 		else:
 			charge = energy.charge_step(charge, CHARGE_LIMIT, profile.charge_cost, delta)
+			if is_instance_valid(training_bow):
+				training_bow.set_draw_amount(charge / CHARGE_LIMIT)
 		return
 	if beam_left > 0.0:
 		_update_beam(delta)
@@ -94,6 +112,9 @@ func _lower_guard(delay: float) -> void:
 	recovery = delay
 
 func _cancel_actions() -> void:
+	drawing_primary = false
+	if is_instance_valid(training_bow):
+		training_bow.cancel_draw()
 	charging = false
 	guarding = false
 	beam_left = 0.0
@@ -103,9 +124,14 @@ func _cancel_actions() -> void:
 
 func _commit(cost: float) -> bool:
 	return recovery <= 0.0 and active_attack <= 0.0 and beam_left <= 0.0 and not charging \
-		and not guarding and avatar.dodge_left <= 0.0 and energy.try_spend(cost)
+		and not drawing_primary and not guarding and avatar.dodge_left <= 0.0 and energy.try_spend(cost)
 
 func primary() -> bool:
+	if is_instance_valid(training_bow):
+		if not _start_bow_draw(profile.primary_cost):
+			return false
+		drawing_primary = true
+		return true
 	var next_combo := (combo + 1) % 3 if combo_left > 0.0 else 0
 	var cost := warrior_combo_costs[next_combo] if class_id == &"warrior" else profile.primary_cost
 	if not _commit(cost):
@@ -133,7 +159,9 @@ func primary() -> bool:
 
 func start_charge() -> bool:
 	var bastion := class_id == &"warrior" and specialization == &"bastion"
-	if not _commit(shield.activation_cost if bastion else profile.windup_cost):
+	var committed := _start_bow_draw(profile.windup_cost) if is_instance_valid(training_bow) \
+		else _commit(shield.activation_cost if bastion else profile.windup_cost)
+	if not committed:
 		return false
 	if bastion:
 		guarding = true
@@ -157,7 +185,12 @@ func release_charge() -> void:
 			var modifier := 1.45 if specialization == &"blade_dancer" else 1.0
 			avatar.impulse = avatar.facing * lerpf(3.0, 8.0, ratio) * modifier
 			_swing(21.0 + ratio * 21.0, 2.45)
-		&"ranger": _fire(avatar.facing, 19.0 + ratio * 27.0, 30.0)
+		&"ranger":
+			if is_instance_valid(training_bow):
+				training_bow.set_draw_amount(ratio)
+				training_bow.release(30.0, 19.0 + ratio * 27.0)
+			else:
+				_fire(avatar.facing, 19.0 + ratio * 27.0, 30.0)
 		&"magister":
 			beam_left = 0.55 + 0.75 * ratio
 			beam_tick = 0.0
@@ -176,8 +209,17 @@ func ability() -> bool:
 			ValTargeting3D.strike(avatar, avatar.global_position, reach, 28.0, Vector3.ZERO, -1.0, 4.0)
 			_effect(avatar.global_position, reach)
 		&"ranger":
+			var aim_direction := training_bow.global_position.direction_to(_bow_aim_point()) if is_instance_valid(training_bow) else avatar.facing
 			for angle in [-25.0, 0.0, 25.0]:
-				_fire(avatar.facing.rotated(Vector3.UP, deg_to_rad(angle)), 16.0, 23.0)
+				if is_instance_valid(training_bow):
+					training_bow.cancel_draw()
+					training_bow.set_aim_target(training_bow.global_position + aim_direction.rotated(Vector3.UP, deg_to_rad(angle)) * 15.0)
+					if training_bow.begin_draw():
+						training_bow.release(23.0, 16.0)
+				else:
+					_fire(avatar.facing.rotated(Vector3.UP, deg_to_rad(angle)), 16.0, 23.0)
+			if is_instance_valid(training_bow):
+				_aim_training_bow()
 		&"magister": _fire(avatar.facing, 31.0, 14.0, 2.4)
 	return true
 
@@ -269,3 +311,66 @@ func discard_projectiles() -> void:
 	for projectile in get_tree().get_nodes_in_group("player_projectile"):
 		projectile.set_physics_process(false)
 		projectile.queue_free()
+
+func set_training_bow(enabled: bool) -> void:
+	if enabled == is_instance_valid(training_bow):
+		return
+	if not enabled:
+		training_bow.cancel_draw()
+		training_bow.hide()
+		training_bow.queue_free()
+		training_bow = null
+		drawing_primary = false
+		discard_projectiles()
+		return
+	var bow := BOW_SCENE.instantiate() as ValModularBow3D
+	bow.position = Vector3(0.27, 0.96, -0.28)
+	bow.data = TRAINING_BOW
+	bow.projectile_container = get_tree().current_scene
+	bow.firing_entity = avatar
+	avatar.get_node("Visual").add_child(bow)
+	bow.arrow_fired.connect(_register_bow_projectile)
+	training_bow = bow
+
+func _register_bow_projectile(arrow: ValSweptArrow3D) -> void:
+	arrow.add_to_group("player_projectile")
+
+func _start_bow_draw(cost: float) -> bool:
+	if not training_bow.valid or training_bow.state != ValModularBow3D.State.REST or not _commit(cost):
+		return false
+	_aim_training_bow()
+	return training_bow.begin_draw()
+
+func _aim_training_bow() -> void:
+	training_bow.set_aim_target(_bow_aim_point())
+
+func _bow_aim_point() -> Vector3:
+	var pointer := get_viewport().get_mouse_position()
+	var camera := avatar.view
+	var start := camera.project_ray_origin(pointer)
+	var ray := camera.project_ray_normal(pointer)
+	var query := PhysicsRayQueryParameters3D.create(start, start + ray * 100.0, 5, [avatar.get_rid()])
+	query.collide_with_areas = true
+	var hit := avatar.get_world_3d().direct_space_state.intersect_ray(query)
+	var destination := training_bow.global_position + avatar.facing * 5.0
+	if not hit.is_empty():
+		destination = hit.position
+		var dummy := hit.collider as ValTarget3D
+		if dummy != null:
+			destination.x = dummy.global_position.x
+			destination.z = dummy.global_position.z
+		elif (hit.collider as CollisionObject3D).collision_layer & 1 and (hit.normal as Vector3).y > 0.5:
+			destination.y += 0.90
+	else:
+		var point: Variant = Plane(Vector3.UP, training_bow.global_position.y).intersects_ray(start, ray)
+		if point is Vector3:
+			destination = Vector3(point)
+	if destination.distance_squared_to(training_bow.global_position) < 1.0:
+		destination = training_bow.global_position + avatar.facing * 5.0
+	return destination
+
+func release_primary_bow() -> void:
+	if drawing_primary and is_instance_valid(training_bow):
+		drawing_primary = false
+		recovery = COOLDOWN
+		training_bow.release()

@@ -84,6 +84,8 @@ func _process(delta: float) -> void:
 		ui.hint.text = "E  Open chest"
 	elif training.active and player.global_position.x > 8.0:
 		ui.hint.text = "Treasure testing  ·  Walk near loot to collect  ·  I Inventory  ·  Y Reset"
+	elif training.active and is_instance_valid(combat.training_bow):
+		ui.hint.text = "Training Bow  ·  Hold LMB to draw, release to fire  ·  RMB charged shot  ·  1 multishot"
 	elif training.active:
 		ui.hint.text = "Walk onto a class or specialization pad  ·  LMB attack  ·  RMB charge  ·  1 ability  ·  R refill"
 	elif _nearby_landmark() != null:

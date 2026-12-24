@@ -2,6 +2,10 @@
 
 Open `scenes/ranged/bow_testing_ground.tscn` and run it with **F6** in Godot. Aim with the mouse, hold left click to draw, and release to fire. **Escape** cancels, **R** resets the range, and **F3** toggles the nock, ArrowTip, aim line, final sweep and impact markers. The three dummies stand at approximately 5, 9 and 13 meters. A wall to the left tests blocked shots. The range has no player or skeleton dependency.
 
+## Training Grounds in the main game
+
+Run the main game with **F5**, follow the south trail to the Training Grounds, and step onto the green **Ranger** pad. The Training Bow mounts at a temporary offset on the character visual. Hold **LMB** and release for the standalone bow's draw-dependent shot. **RMB** retains the Ranger charged shot and **1** retains multishot. Both fire the imported Wooden Arrow with the existing Ranger costs and attack tuning. Dodge and menu entry cancel a nocked draw. Changing class or leaving training clears the bow and its arrows. The pad keeps its existing temporary-loadout rules.
+
 ## Asset orientation and placement
 
 The unmodified GLBs are under `assets/items/weapons/ranged/`. Both reusable scenes apply a single **+90° Y** rotation on their `Visual` node. Godot's Y stays up and the imported +X now points down gameplay -Z.
@@ -19,6 +23,6 @@ A partial shot uses its attained charge for both speed and damage and returns th
 
 ## Future character integration
 
-Instance `scenes/ranged/bow.tscn`, assign data and a persistent **Projectile Container**, and assign **Firing Entity** so the shot ignores its collision objects. Drive `set_aim_target()`, `begin_draw()`, `update_draw(delta)`, `release()`, and `cancel_draw()` from the owning input or AI adapter. The controller stays independent of that adapter. When attaching to a hand socket, put the gameplay bow root at the grip and leave the authored orientation correction in the visual scene. Inventory, Energy, and ability accounting belong in the owning combat code. The live Ranger retains its existing attack implementation.
+Instance `scenes/ranged/bow.tscn`, assign data and a persistent **Projectile Container**, and assign **Firing Entity** so the shot ignores its collision objects. Drive `set_aim_target()`, `begin_draw()`, `update_draw(delta)`, `release()`, and `cancel_draw()` from the owning input or AI adapter. The controller stays independent of that adapter. When attaching to a hand socket, put the gameplay bow root at the grip and leave the authored orientation correction in the visual scene. Inventory, Energy, and ability accounting belong in the owning combat code. Ranger combat outside this training loadout retains its existing attack implementation.
 
 Run `godot --headless --script tests/bow_smoke.gd` after import to exercise asset axes, charge, nock motion, release continuity, gravity, thin hurtbox collision, obstacle collision and duplicate damage prevention.

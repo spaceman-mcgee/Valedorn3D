@@ -111,7 +111,7 @@ func _align_nocked_arrow() -> void:
 	arrow.global_position = nock.global_position
 	arrow.look_at(arrow_rest.global_position, global_basis.y.normalized())
 
-func release() -> ValSweptArrow3D:
+func release(speed_override := -1.0, damage_override := -1.0) -> ValSweptArrow3D:
 	if (state != State.DRAWING and state != State.FULL) or not is_instance_valid(arrow) or not is_instance_valid(projectile_container):
 		return null
 	_align_nocked_arrow()
@@ -127,7 +127,9 @@ func release() -> ValSweptArrow3D:
 	_exclude_colliders(self, exclusions)
 	if is_instance_valid(firing_entity):
 		_exclude_colliders(firing_entity, exclusions)
-	shot.launch(data.speed_at(charge), data.damage_at(charge), exclusions)
+	var speed_value := speed_override if speed_override >= 0.0 else data.speed_at(charge)
+	var damage_value := damage_override if damage_override >= 0.0 else data.damage_at(charge)
+	shot.launch(speed_value, damage_value, exclusions)
 	arrow_fired.emit(shot)
 	return shot
 
