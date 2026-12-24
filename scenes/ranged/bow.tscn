@@ -1,8 +1,13 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 [ext_resource type="Script" path="res://scripts/ranged/bow.gd" id="1"]
+
+[ext_resource type="Material" path="res://resources/presentation/bow_outline.tres" id="2"]
+[ext_resource type="Material" path="res://resources/presentation/string_outline.tres" id="3"]
 
 [node name="Bow" type="Node3D"]
 script = ExtResource("1")
+limb_overlay = ExtResource("2")
+string_overlay = ExtResource("3")
 
 [node name="Visual" type="Node3D" parent="."]
 rotation = Vector3(0, 1.570796327, 0)

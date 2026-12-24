@@ -6,6 +6,8 @@ signal arrow_fired(arrow: ValSweptArrow3D)
 const ARROW := preload("res://scenes/ranged/arrow.tscn")
 
 @export var data: ValBowData3D
+@export var limb_overlay: Material
+@export var string_overlay: Material
 @export var projectile_container: Node3D
 @export var firing_entity: Node
 var draw_amount := 0.0
@@ -46,6 +48,9 @@ func _ready() -> void:
 		push_error("Bow GLB requires GripPoint, ArrowRest, NockPoint and its two references, and BowString.Bow_Draw.")
 		return
 	model.position -= visual.to_local(grip.global_position)
+	if body_mesh != null:
+		body_mesh.material_overlay = limb_overlay
+	string_mesh.material_overlay = string_overlay
 	valid = true
 	set_draw_amount(0.0)
 
@@ -129,7 +134,7 @@ func release(speed_override := -1.0, damage_override := -1.0) -> ValSweptArrow3D
 		_exclude_colliders(firing_entity, exclusions)
 	var speed_value := speed_override if speed_override >= 0.0 else data.speed_at(charge)
 	var damage_value := damage_override if damage_override >= 0.0 else data.damage_at(charge)
-	shot.launch(speed_value, damage_value, exclusions)
+	shot.launch(speed_value, damage_value, exclusions, lerpf(1.0, 1.25, charge))
 	arrow_fired.emit(shot)
 	return shot
 

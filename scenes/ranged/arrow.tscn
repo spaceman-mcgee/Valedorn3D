@@ -1,8 +1,15 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=5 format=3]
 [ext_resource type="Script" path="res://scripts/ranged/arrow.gd" id="1"]
+
+[ext_resource type="PackedScene" path="res://scenes/ranged/arrow_readability.tscn" id="2"]
+[ext_resource type="Resource" path="res://resources/presentation/arrow_trail.tres" id="3"]
+[ext_resource type="Resource" path="res://resources/presentation/arrow_impact.tres" id="4"]
 
 [node name="Arrow" type="Node3D"]
 script = ExtResource("1")
+readability_model = ExtResource("2")
+trail_style = ExtResource("3")
+impact_style = ExtResource("4")
 
 [node name="Visual" type="Node3D" parent="."]
 rotation = Vector3(0, 1.570796327, 0)

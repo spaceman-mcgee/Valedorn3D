@@ -24,3 +24,5 @@ The placeholder socket is **Player → Visual → MainHand**. A finished rig can
 Press **F5** and aim the Warrior with the mouse. Walk south from Greenmere into training. While using the Warrior, Blade Dancer, or Bastion pad, press **T** to stow or equip the sword. Test the three-hit light sequence with left clicks, hold and release right click for Warrior or Blade Dancer heavy attacks, press **1** for Whirlwind and **Space** for dodge. Bastion keeps its guard and parry behavior on right click. Leaving training restores the outside loadout.
 
 To render a replacement icon in Blender, frame the actual model with an orthographic camera against a transparent film, light the blade and handle, and export a square RGBA PNG at 128 × 128 pixels. Assign it to the item's **Icon** property.
+
+For small weapons at gameplay zoom, use presentation-only outlines or replacement render geometry and preserve the grip and swept tip markers. See [COMBAT_VFX_GUIDE.md](COMBAT_VFX_GUIDE.md) for the bow and arrow Inspector properties.

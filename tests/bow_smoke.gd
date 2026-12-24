@@ -49,6 +49,7 @@ func run() -> void:
 	check(shot != null and shot.get_parent() == lab.projectiles, "Arrow did not detach into world container")
 	check(shot.global_transform.is_equal_approx(before) and shot.velocity.is_equal_approx(-before.basis.z.normalized() * 26.0),
 		"Release changed pose or used wrong forward")
+	check(is_instance_valid(shot.trail) and shot.get_node_or_null("Readability") != null, "Flight presentation missing")
 	check(is_equal_approx(shot.damage, 8.0) and bow.release() == null, "Charge or duplicate release")
 	bow.update_draw(0.08)
 	bow.update_draw(0.1)
@@ -81,6 +82,7 @@ func run() -> void:
 	await create_timer(0.2).timeout
 	check(target.received == [12.0], "Swept tip missed thin hurtbox or applied damage twice")
 	check(flight.spent and not flight.flying, "Arrow failed to stop at impact")
+	check(not is_instance_valid(flight.trail), "Impact retained a projectile trail")
 	check(absf(flight.tip.global_position.z - target.global_position.z) < 0.02, "Arrow tip did not stop at contact")
 	bow.cancel_draw()
 	target.queue_free()

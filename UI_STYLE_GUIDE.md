@@ -33,3 +33,5 @@ The Chronicle inherits `resources/ui/valedorn_theme.tres`. Cinzel sets titles an
 The shared symbols are a hollow circle for Active, gold diamond for Tracked, checked circle for Completed, fork for Branching, pause circle for Awaiting Development, and padlock for Unavailable. The Chronicle legend and row tooltips provide text equivalents.
 
 The full Chronicle reuses the same palette and local fonts. Its seven tabs use the shared monochromatic SVGs under `assets/ui/chronicle/`. Cinzel sets entry and section headings. Body text, navigation, notes and record metadata use Source Sans 3.
+
+The visual benchmark uses the existing UI theme. It runs in its own scene and leaves the gameplay HUD and isolated character-preview lighting in place. See [LIGHTING_GUIDE.md](LIGHTING_GUIDE.md) for the presentation and rendering controls.

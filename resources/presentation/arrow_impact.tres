@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="ValImpactStyle3D" load_steps=4 format=3]
+[ext_resource type="Script" path="res://scripts/presentation/impact_style.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ranged/impact_dust.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/ranged/impact_hit.tscn" id="3"]
+
+[resource]
+script = ExtResource("1")
+terrain_effect = ExtResource("2")
+target_effect = ExtResource("3")

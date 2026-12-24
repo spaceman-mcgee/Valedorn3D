@@ -1,0 +1,7 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+[ext_resource type="Shader" path="res://shaders/equipment_outline.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/width_m = 0.006
+shader_parameter/ink = Color(0.80, 0.73, 0.56, 1)

@@ -1,0 +1,31 @@
+[gd_scene load_steps=4 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Tint"]
+albedo_color = Color(0.66, 0.56, 0.42, 1)
+roughness = 1.0
+
+[sub_resource type="SphereMesh" id="Mote"]
+material = SubResource("Tint")
+radius = 0.024
+height = 0.048
+radial_segments = 4
+rings = 2
+
+[sub_resource type="Curve" id="Fade"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="Impact" type="CPUParticles3D"]
+emitting = true
+one_shot = true
+amount = 7
+lifetime = 0.30
+explosiveness = 1.0
+local_coords = true
+direction = Vector3(0, 0, 1)
+spread = 56.0
+gravity = Vector3(0, -1.4, 0)
+initial_velocity_min = 0.48
+initial_velocity_max = 1.15
+scale_amount_curve = SubResource("Fade")
+mesh = SubResource("Mote")

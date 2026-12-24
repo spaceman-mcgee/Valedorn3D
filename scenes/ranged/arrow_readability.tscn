@@ -1,0 +1,52 @@
+[gd_scene load_steps=7 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Wood"]
+albedo_color = Color(0.69, 0.56, 0.39, 1)
+roughness = 0.87
+
+[sub_resource type="StandardMaterial3D" id="Iron"]
+albedo_color = Color(0.66, 0.68, 0.66, 1)
+roughness = 0.52
+
+[sub_resource type="StandardMaterial3D" id="Feathers"]
+albedo_color = Color(0.89, 0.82, 0.66, 1)
+roughness = 0.95
+
+[sub_resource type="CylinderMesh" id="Shaft"]
+material = SubResource("Wood")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.29
+radial_segments = 6
+
+[sub_resource type="CylinderMesh" id="Head"]
+material = SubResource("Iron")
+top_radius = 0.0
+bottom_radius = 0.020
+height = 0.060
+radial_segments = 4
+
+[sub_resource type="PrismMesh" id="Feather"]
+material = SubResource("Feathers")
+size = Vector3(0.009, 0.034, 0.073)
+
+[node name="Readability" type="Node3D"]
+
+[node name="Shaft" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, -0.152)
+rotation = Vector3(-1.5707963, 0, 0)
+mesh = SubResource("Shaft")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, -0.33885)
+rotation = Vector3(-1.5707963, 0, 0)
+mesh = SubResource("Head")
+
+[node name="UpperFletching" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.015, -0.049)
+mesh = SubResource("Feather")
+
+[node name="LowerFletching" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.015, -0.049)
+rotation = Vector3(0, 0, 3.14159265)
+mesh = SubResource("Feather")

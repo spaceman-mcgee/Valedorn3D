@@ -1,5 +1,7 @@
 extends Node3D
 
+@export var persistence_enabled := true
+
 @onready var player: ValPlayer3D = $Player
 @onready var camera: ValFixedCamera = $Camera
 @onready var world: ValWorld3D = $World
@@ -131,7 +133,7 @@ func _place_player(point: Vector3) -> void:
 	camera.snap()
 
 func save_game(path := ValSave3D.FILE) -> Error:
-	if training.active or (OS.is_debug_build() and ValTraining3D.FIELD.has_point(Vector2(player.position.x, player.position.z))):
+	if not persistence_enabled or training.active or (OS.is_debug_build() and ValTraining3D.FIELD.has_point(Vector2(player.position.x, player.position.z))):
 		return ERR_UNAVAILABLE
 	return ValSave3D.write({"class_id": combat.class_id, "health": combat.health, "energy": combat.energy.current,
 		"clock": clock.elapsed_days, "discoveries": discoveries, "world_seed": world.seed_value,
@@ -141,7 +143,7 @@ func save_game(path := ValSave3D.FILE) -> Error:
 		"generator_version": ValGeography3D.VERSION, "position": player.global_position}, path)
 
 func load_game(path := ValSave3D.FILE) -> bool:
-	if training.active:
+	if not persistence_enabled or training.active:
 		return false
 	var saved := ValSave3D.read(path)
 	if saved.get("world_seed") != world.seed_value or saved.get("generator_version") != ValGeography3D.VERSION:
