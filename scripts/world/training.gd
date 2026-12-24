@@ -66,6 +66,7 @@ func _physics_process(_delta: float) -> void:
 		combat.specialization = &""
 		_equip_training_default()
 		combat.refill()
+		combat.set_training_bow(combat.class_id == &"ranger")
 	last_pad = pad
 	var spec := _pad_at(point, 33.0, -4.0, 3)
 	if spec >= 0 and spec != specialization_pad:
@@ -97,6 +98,7 @@ func _enter_training() -> void:
 func _leave_training() -> void:
 	if treasure_lane:
 		_set_treasure_lane(false)
+	combat.set_training_bow(false)
 	combat.equipment.set_training_layer(null)
 	combat.refill()
 	combat.discard_projectiles()

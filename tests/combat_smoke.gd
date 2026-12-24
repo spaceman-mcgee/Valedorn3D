@@ -98,11 +98,50 @@ func run() -> void:
 	if combat.class_id != &"ranger":
 		fail("Physical class pad did not activate Ranger")
 		return
+	var bow := combat.training_bow
+	if not is_instance_valid(bow) or not bow.valid:
+		fail("The Ranger pad did not equip the imported Training Bow")
+		return
+	if not combat.primary() or not is_instance_valid(bow.arrow) or get_nodes_in_group("player_projectile").size() != 0:
+		fail("Ranger primary did not nock one arrow")
+		return
+	bow.update_draw(0.5)
+	combat.release_primary_bow()
+	var training_shots := get_nodes_in_group("player_projectile")
+	if training_shots.size() != 1 or not training_shots[0] is ValSweptArrow3D or not is_equal_approx(training_shots[0].damage, 8.0):
+		fail("The Ranger pad did not fire the drawn Wooden Arrow")
+		return
+	combat.refill()
+	combat.discard_projectiles()
+	await process_frame
+	if not combat.start_charge() or not is_instance_valid(bow.arrow):
+		fail("The charged shot did not use the modular bow")
+		return
+	combat.charge = ValPlayerCombat3D.CHARGE_LIMIT
+	combat.release_charge()
+	var charged := get_nodes_in_group("player_projectile")
+	if charged.size() != 1 or not charged[0] is ValSweptArrow3D or not is_equal_approx(charged[0].damage, 46.0):
+		fail("The modular charged shot lost its combat tuning")
+		return
+	combat.refill()
+	combat.discard_projectiles()
+	await process_frame
+	if not combat.ability() or get_nodes_in_group("player_projectile").size() != 3:
+		fail("The modular bow multishot did not fire three arrows")
+		return
+	for shot in get_nodes_in_group("player_projectile"):
+		if not shot is ValSweptArrow3D:
+			fail("Multishot spawned a legacy bolt")
+			return
 	player.global_position = Vector3(0, 0.15, 22.0)
 	await physics_frame
 	await physics_frame
 	if training.active or combat.class_id != &"warrior" or combat.health != 61.0 or combat.energy.current < 44.0 or combat.energy.current > 45.0:
 		fail("Leaving training failed to restore character state")
+		return
+	await process_frame
+	if is_instance_valid(combat.training_bow) or not get_nodes_in_group("player_projectile").is_empty():
+		fail("Leaving the training field left the bow or arrows behind")
 		return
 	var path := "user://smoke_adventure.cfg"
 	game.discoveries = {"greenmere_wayshrine": "Greenmere Wayshrine"}

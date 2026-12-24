@@ -45,7 +45,7 @@ func _physics_process(delta: float) -> void:
 		mode = &"dodge"
 	elif combat.guarding:
 		mode = &"shield_hold"
-	elif combat.charging:
+	elif combat.charging or combat.drawing_primary:
 		mode = &"charge"
 	elif combat.beam_left > 0.0:
 		mode = &"channel"

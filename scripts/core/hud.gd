@@ -202,7 +202,7 @@ func open_menu(page: int) -> void:
 		menu.chronicle_root.adventure_loot = adventure_loot
 		menu.journal.demo_request.connect(_demo_action)
 	if not menu.visible or not get_tree().paused:
-		if actor.charging or actor.guarding:
+		if actor.charging or actor.drawing_primary or actor.guarding:
 			actor._cancel_actions()
 		get_tree().paused = true
 		menu.show()
