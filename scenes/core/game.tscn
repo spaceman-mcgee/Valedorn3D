@@ -1,54 +1,51 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bx6xjd2h2kv7t"]
 
-[ext_resource type="Script" path="res://scripts/core/game.gd" id="1"]
+[ext_resource type="Script" uid="uid://co8xcsa3ss1ed" path="res://scripts/core/game.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2"]
-[ext_resource type="Script" path="res://scripts/core/orbit_camera.gd" id="3"]
-
-[ext_resource type="Script" path="res://scripts/world/streamer.gd" id="4"]
+[ext_resource type="Script" uid="uid://dtkbtigx41kxt" path="res://scripts/core/orbit_camera.gd" id="3"]
+[ext_resource type="Script" uid="uid://bu2ccwel05rfr" path="res://scripts/world/streamer.gd" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/settlements/greenmere.tscn" id="5"]
-[ext_resource type="Script" path="res://scripts/world/structure.gd" id="6"]
+[ext_resource type="Script" uid="uid://cvpb2q6gnge2c" path="res://scripts/world/structure.gd" id="6"]
 [ext_resource type="PackedScene" path="res://scenes/structures/woodland_shrine.tscn" id="7"]
-
 [ext_resource type="PackedScene" path="res://scenes/testing/training.tscn" id="8"]
-[ext_resource type="Script" path="res://scripts/core/hud.gd" id="9"]
-[ext_resource type="Script" path="res://scripts/core/game_clock.gd" id="10"]
-
+[ext_resource type="Script" uid="uid://cgp36spr7mbrv" path="res://scripts/core/hud.gd" id="9"]
+[ext_resource type="Script" uid="uid://bjtwh4lg36tmr" path="res://scripts/core/game_clock.gd" id="10"]
 [ext_resource type="PackedScene" path="res://scenes/presentation/world_lighting.tscn" id="lighting"]
 
-[node name="Game" type="Node3D"]
+[node name="Game" type="Node3D" unique_id=1065605502]
 script = ExtResource("1")
 
-[node name="World" type="Node3D" parent="."]
+[node name="World" type="Node3D" parent="." unique_id=683803081]
 script = ExtResource("4")
 
-[node name="Chunks" type="Node3D" parent="World"]
+[node name="Chunks" type="Node3D" parent="World" unique_id=2094416155]
 
-[node name="Greenmere" parent="World" instance=ExtResource("5")]
+[node name="Greenmere" parent="World" unique_id=32648457 instance=ExtResource("5")]
 
-[node name="Landmarks" type="Node3D" parent="World"]
+[node name="Landmarks" type="Node3D" parent="World" unique_id=694783711]
 
-[node name="Waystone" type="Marker3D" parent="World/Landmarks"]
-position = Vector3(-8, 0, -19)
+[node name="Waystone" type="Marker3D" parent="World/Landmarks" unique_id=693941708]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -19)
 script = ExtResource("6")
 stable_id = &"greenmere_wayshrine"
 title = "Greenmere Wayshrine"
 scene = ExtResource("7")
 
-[node name="Player" parent="." instance=ExtResource("2")]
-position = Vector3(0, 0.1, 5)
+[node name="Player" parent="." unique_id=1089026513 instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 5)
 
-[node name="Camera" type="Camera3D" parent="."]
+[node name="Camera" type="Camera3D" parent="." unique_id=773431461]
 projection = 1
-size = 12
 current = true
+size = 12.0
 script = ExtResource("3")
 
-[node name="WorldLighting" parent="." instance=ExtResource("lighting")]
+[node name="WorldLighting" parent="." unique_id=1095333342 instance=ExtResource("lighting")]
 
-[node name="Training" parent="." instance=ExtResource("8")]
+[node name="Training" parent="." unique_id=292422401 instance=ExtResource("8")]
 
-[node name="HUD" type="CanvasLayer" parent="."]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1582229209]
 script = ExtResource("9")
 
-[node name="Clock" type="Node" parent="."]
+[node name="Clock" type="Node" parent="." unique_id=993007164]
 script = ExtResource("10")

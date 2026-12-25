@@ -1,12 +1,13 @@
-[gd_resource type="Resource" script_class="ValBowData3D" load_steps=4 format=3]
-[ext_resource type="Script" path="res://scripts/ranged/bow_data.gd" id="1"]
-[ext_resource type="PackedScene" path="res://TrainingBow.glb" id="2"]
-[ext_resource type="Resource" path="res://resources/ranged/wooden_arrow.tres" id="3"]
+[gd_resource type="Resource" script_class="ValBowData3D" format=3 uid="uid://cvcoqunk8u058"]
+
+[ext_resource type="Script" uid="uid://dx0sc5js8nvtx" path="res://scripts/ranged/bow_data.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://yq65ulo3tau6" path="res://TrainingBow.glb" id="2"]
+[ext_resource type="Resource" uid="uid://ckl4kbn20fve5" path="res://resources/ranged/wooden_arrow.tres" id="3"]
 
 [resource]
 script = ExtResource("1")
 model = ExtResource("2")
+grip_rotation_degrees = Vector3(0, -90, 0)
 presentation_overlay = false
 embedded_arrow = true
 ammunition = ExtResource("3")
-grip_rotation_degrees = Vector3(0, -90, 0)

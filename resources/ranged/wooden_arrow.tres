@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="ValArrowData3D" load_steps=3 format=3]
-[ext_resource type="Script" path="res://scripts/ranged/arrow_data.gd" id="1"]
-[ext_resource type="PackedScene" path="res://WoodenArrow.glb" id="2"]
+[gd_resource type="Resource" script_class="ValArrowData3D" format=3 uid="uid://ckl4kbn20fve5"]
+
+[ext_resource type="Script" uid="uid://dn010ki071d44" path="res://scripts/ranged/arrow_data.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://d4hwjxqae1bg5" path="res://WoodenArrow.glb" id="2"]
 
 [resource]
 script = ExtResource("1")
