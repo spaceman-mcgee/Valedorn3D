@@ -109,7 +109,7 @@ func set_aim_target(point: Vector3) -> void:
 
 func _align_nocked_arrow() -> void:
 	if hand_mounted and state == State.REST:
-		transform = data.grip_transform
+		transform = data.rest_grip_transform()
 		return
 	if aim_target.is_finite():
 		var direction := aim_target - global_position

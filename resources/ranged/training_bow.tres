@@ -9,4 +9,4 @@ model = ExtResource("2")
 presentation_overlay = false
 embedded_arrow = true
 ammunition = ExtResource("3")
-grip_transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 0)
+grip_rotation_degrees = Vector3(0, -90, 0)
