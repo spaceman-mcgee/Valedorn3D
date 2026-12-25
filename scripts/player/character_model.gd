@@ -24,6 +24,7 @@ signal appearance_changed
 var layers: ValCharacterLayers3D
 var body_instance: Node3D
 var weapon_mount: Node3D
+var right_grip: Node3D
 var left_grip: Node3D
 var weapon_visual: Node3D
 var held_definition: ValWeaponDefinition3D
@@ -74,6 +75,7 @@ func _ready() -> void:
 			if authored_left != null:
 				left_grip = authored_left
 
+	right_grip = socket
 	weapon_mount = Node3D.new()
 	weapon_mount.name = "WeaponMount"
 	socket.add_child(weapon_mount)
@@ -105,6 +107,14 @@ func show_layers(items: Array[ValEquipmentVisual3D]) -> void:
 		visual_layers = items.duplicate()
 		layers.apply_layers(items)
 
+func grip_socket(id: StringName) -> Node3D:
+	if id == &"Grip.L":
+		return left_grip
+	if id == &"Grip.R":
+		return right_grip
+	var path: NodePath = appearance.equipment_sockets.get(id, NodePath())
+	return body_instance.get_node_or_null(path) as Node3D if not path.is_empty() else null
+
 func show_weapon(definition: ValWeaponDefinition3D, show_fallback: bool) -> void:
 	if definition == held_definition and show_fallback == held_fallback:
 		fallback_weapon.visible = show_fallback and weapon_visual == null
@@ -115,6 +125,11 @@ func show_weapon(definition: ValWeaponDefinition3D, show_fallback: bool) -> void
 		weapon_mount.remove_child(weapon_visual)
 		weapon_visual.queue_free()
 		weapon_visual = null
+	var socket := grip_socket(definition.grip_socket) if definition != null else right_grip
+	if socket == null:
+		socket = right_grip
+	if weapon_mount.get_parent() != socket:
+		weapon_mount.reparent(socket, false)
 	var model := definition.equipped_model if definition != null else (equipment_model if show_fallback else null)
 	if definition != null and definition.visual_definition != null:
 		model = definition.visual_definition.model_for(appearance.body_type)
@@ -189,11 +204,20 @@ func show_preview_bow(enabled: bool) -> void:
 	if not preview_only or enabled == is_instance_valid(preview_bow):
 		return
 	if enabled:
-		preview_bow = Node3D.new()
-		left_grip.add_child(preview_bow)
-		preview_bow.rotation.y = PI / 2.0
-		preview_bow.add_child(preload("res://assets/items/weapons/ranged/TrainingBow.glb").instantiate())
+		preview_bow = attach_bow()
 	else:
 		preview_bow.hide()
 		preview_bow.queue_free()
 		preview_bow = null
+
+
+func attach_bow() -> ValModularBow3D:
+	var bow := preload("res://scenes/ranged/bow.tscn").instantiate() as ValModularBow3D
+	bow.data = preload("res://resources/ranged/training_bow.tres")
+	var socket := grip_socket(bow.data.grip_socket)
+	if socket == null:
+		bow.free()
+		return null
+	bow.hand_mounted = true
+	socket.add_child(bow)
+	return bow

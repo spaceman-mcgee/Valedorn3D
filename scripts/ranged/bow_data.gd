@@ -2,6 +2,11 @@ class_name ValBowData3D
 extends Resource
 
 @export var model: PackedScene
+@export var grip_socket := &"Grip.L"
+## The held bow root relative to the socket before aiming.
+@export var grip_transform := Transform3D.IDENTITY
+@export var presentation_overlay := true
+@export var embedded_arrow := false
 @export var ammunition: ValArrowData3D
 @export_range(0.01, 10.0) var full_draw_seconds := 1.0
 @export_range(0.0, 1.0) var release_seconds := 0.08

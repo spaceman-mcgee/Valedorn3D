@@ -23,6 +23,10 @@ var status_message := ""
 var message_left := 0.0
 var starting_position := Vector3.ZERO
 var animation_debug: Label
+var grip_debug: MeshInstance3D
+var grip_lines: ImmediateMesh
+var last_arrow_spawn := Transform3D.IDENTITY
+var has_arrow_spawn := false
 
 func _enter_tree() -> void:
 	for binding in [["move_left", KEY_A], ["move_right", KEY_D], ["move_forward", KEY_W],
@@ -77,6 +81,7 @@ func _process(delta: float) -> void:
 		animation_debug.text = "%s  ·  %s\n%.2f m/s  ·  %.2f×  ·  %s\n%s  ·  %s" % [
 			clip, visual.requested_state, Vector2(motion.x, motion.z).length(), playback,
 			"blending" if visual.blend_left > 0.0 else "steady", weapon if not weapon.is_empty() else "Empty hands", socket]
+		_draw_grip_debug(visual)
 	_update_treasure_station()
 	chest_prompt = _nearby_chest()
 	if combat.health <= 0.0:
@@ -120,9 +125,19 @@ func _unhandled_input(event: InputEvent) -> void:
 			ui.add_child(panel)
 			animation_debug = ValUIStyle.label("", &"Muted")
 			panel.add_child(animation_debug)
+			grip_lines = ImmediateMesh.new()
+			var axes_material := StandardMaterial3D.new()
+			axes_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			axes_material.vertex_color_use_as_albedo = true
+			axes_material.no_depth_test = true
+			grip_debug = MeshInstance3D.new()
+			grip_debug.mesh = grip_lines
+			grip_debug.material_override = axes_material
+			add_child(grip_debug)
 		else:
 			animation_debug.visible = not animation_debug.visible
 			animation_debug.get_parent().visible = animation_debug.visible
+			grip_debug.visible = animation_debug.visible
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("interact"):
@@ -140,6 +155,39 @@ func _unhandled_input(event: InputEvent) -> void:
 		treasure_station.reset()
 	elif event.is_action_pressed("refill") and training.active:
 		combat.refill()
+
+func record_arrow_spawn(pose: Transform3D) -> void:
+	if is_instance_valid(grip_debug) and grip_debug.visible:
+		last_arrow_spawn = pose
+		has_arrow_spawn = true
+
+func _draw_grip_debug(visual: ValCharacterModel3D) -> void:
+	grip_lines.clear_surfaces()
+	grip_lines.surface_begin(Mesh.PRIMITIVE_LINES)
+	_debug_axes(visual.left_grip.global_transform, 0.21)
+	_debug_axes(visual.right_grip.global_transform, 0.21)
+	if is_instance_valid(visual.weapon_visual):
+		_debug_axes(visual.weapon_visual.global_transform, 0.13)
+	var bow := combat.training_bow
+	if is_instance_valid(bow) and bow.valid:
+		_debug_axes(bow.grip_point.global_transform, 0.16)
+		_debug_axes(bow.nock.global_transform, 0.10)
+		if is_instance_valid(bow.arrow):
+			_debug_axes(bow.arrow.tip.global_transform, 0.09)
+	for shot in get_tree().get_nodes_in_group("player_projectile"):
+		if shot is ValSweptArrow3D and is_instance_valid(shot.tip):
+			_debug_axes(shot.tip.global_transform, 0.09)
+	if has_arrow_spawn:
+		_debug_axes(last_arrow_spawn, 0.13)
+	grip_lines.surface_end()
+
+func _debug_axes(pose: Transform3D, length: float) -> void:
+	var origin := grip_debug.to_local(pose.origin)
+	var colors := [Color.RED, Color.GREEN, Color.DODGER_BLUE]
+	for axis in 3:
+		grip_lines.surface_set_color(colors[axis])
+		grip_lines.surface_add_vertex(origin)
+		grip_lines.surface_add_vertex(grip_debug.to_local(pose.origin + pose.basis[axis].normalized() * length))
 
 func _nearby_landmark() -> ValStructure3D:
 	for marker: ValStructure3D in world.landmarks.values():

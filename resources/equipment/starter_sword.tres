@@ -14,3 +14,4 @@ compatible_classes = Array[StringName]([&"warrior"])
 equipped_model = ExtResource("2")
 icon = ExtResource("3")
 animation_profile = &"one_handed_sword"
+grip_transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)

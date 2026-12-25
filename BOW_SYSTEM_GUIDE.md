@@ -26,3 +26,14 @@ A partial shot uses its attained charge for both speed and damage and returns th
 Instance `scenes/ranged/bow.tscn`, assign data and a persistent **Projectile Container**, and assign **Firing Entity** so the shot ignores its collision objects. Drive `set_aim_target()`, `begin_draw()`, `update_draw(delta)`, `release()`, and `cancel_draw()` from the owning input or AI adapter. The controller stays independent of that adapter. When attaching to a hand socket, put the gameplay bow root at the grip and leave the authored orientation correction in the visual scene. Inventory, Energy, and ability accounting belong in the owning combat code. Ranger combat outside this training loadout retains its existing attack implementation.
 
 Run `godot --headless --script tests/bow_smoke.gd` after import to exercise asset axes, charge, nock motion, release continuity, gravity, thin hurtbox collision, obstacle collision and duplicate damage prevention.
+
+## Updated authoring exports
+
+`resources/ranged/training_bow.tres` and `resources/ranged/wooden_arrow.tres` use the case-sensitive root files `res://TrainingBow.glb` and `res://WoodenArrow.glb`. The delivered GLBs both contain a complete bow-and-arrow assembly. **Embedded Arrow** and **Embedded Bow** select the appropriate geometry at runtime. With separate future exports, clear the respective option and retain the named markers. The new bow and arrow render with their authored materials and dimensions.
+
+| Rest mesh bounds (Godot X × Y × Z, meters) | Previous | Updated |
+| --- | --- | --- |
+| Bow | 0.100 × 0.565 × 0.037 | 0.203 × 1.153 × 0.075 |
+| Arrow | 0.370 × 0.007 × 0.010 | 0.756 × 0.014 × 0.020 |
+
+`GripPoint` defines the bow pivot. `NockPoint` interpolates between `NockPoint_Rest` and `NockPoint_Drawn` with the `Bow_Draw` shape key. The shaft aligns through `ArrowRest`. The projectile wrapper aligns `Arrow_Root` to the nock and uses `ArrowTip` 0.753 m ahead of that origin as its swept collision point. The actual nocked node becomes the projectile, retaining its transform and authored scale. Both wrappers convert imported +X to gameplay −Z with +90° Y in their **Visual** child. Trail and hit effects remain in the projectile wrapper.

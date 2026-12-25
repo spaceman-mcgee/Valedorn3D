@@ -20,11 +20,24 @@ func run() -> void:
 		check(false, "Missing imported AnimationPlayer")
 		quit(1)
 		return
+	var body := visual.body_instance
+	var skeleton := body.get_node("ModelBasis/Imported/Armature/Skeleton3D") as Skeleton3D
+	check(body.find_children("*", "Skeleton3D", true, false).size() == 1, "Body has duplicate skeletons")
+	check(body.find_children("*", "AnimationPlayer", true, false).size() == 1, "Body has duplicate animation players")
+	for side: String in ["L", "R"]:
+		var grip := visual.grip_socket(StringName("Grip." + side))
+		var imported := body.get_node("ModelBasis/Imported/Grip_" + side) as Node3D
+		var attachment := grip.get_parent() as BoneAttachment3D
+		var rest_pose := skeleton.global_transform * skeleton.get_bone_global_rest(attachment.bone_idx) * grip.transform
+		check(rest_pose.origin.is_equal_approx(imported.global_position), "Authored grip position was lost: " + side)
+		check(rest_pose.basis.orthonormalized().is_equal_approx(imported.global_basis.orthonormalized()), "Authored grip axes were lost: " + side)
+		check(rest_pose.basis.get_scale().is_equal_approx(Vector3.ONE), "Equipment inherited body scale: " + side)
 	for clip in [&"idle_empty", &"idle_warrior", &"idle_ranger", &"walking_empty"]:
 		check(visual.animator.has_animation(clip) and visual.animator.get_animation(clip).loop_mode == Animation.LOOP_LINEAR, "Invalid loop " + String(clip))
 	await physics_frame
 	await physics_frame
 	check(visual.animator.current_animation == &"idle_warrior", "Sword idle not selected")
+	check(visual.weapon_mount.get_parent() == visual.right_grip, "Sword missed Grip.R")
 	game.combat.equipment.equip(&"")
 	await physics_frame
 	await physics_frame
@@ -39,6 +52,14 @@ func run() -> void:
 	await create_timer(0.4).timeout
 	check(is_instance_valid(game.combat.training_bow) and visual.animator.current_animation == &"idle_ranger", "Ranger pad did not select bow idle")
 	check(game.combat.training_bow.get_parent() == visual.left_grip, "Bow detached from grip")
+	var bow := game.combat.training_bow as ValModularBow3D
+	check(bow.grip_point.global_position.is_equal_approx(visual.left_grip.global_position), "Bow handle missed authored Grip.L")
+	Input.action_press("move_right")
+	await create_timer(0.28).timeout
+	check(visual.animator.current_animation == &"walking_empty", "Ranger did not use the shared walk")
+	check(bow.grip_point.global_position.is_equal_approx(visual.left_grip.global_position), "Bow lost Grip.L during walking")
+	Input.action_release("move_right")
+	await create_timer(0.4).timeout
 	game.ui.open_menu(0)
 	await process_frame
 	await process_frame

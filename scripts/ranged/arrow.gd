@@ -30,6 +30,11 @@ func configure(ammunition: ValArrowData3D) -> bool:
 	if imported == null:
 		push_error("Arrow model must have a Node3D root.")
 		return false
+	if ammunition.embedded_bow:
+		for bow_node in ["BowBody", "BowGrip", "BowString"]:
+			var embedded := imported.get_node_or_null(bow_node)
+			if embedded != null:
+				embedded.free()
 	visual.add_child(imported)
 	var origin := imported.find_child(String(ammunition.nock_origin_name), true, false) as Node3D
 	tip = imported.find_child(String(ammunition.tip_name), true, false) as Node3D
@@ -44,7 +49,7 @@ func configure(ammunition: ValArrowData3D) -> bool:
 	if authored_material_override != null:
 		for mesh: MeshInstance3D in imported.find_children("*", "MeshInstance3D", true, false):
 			mesh.material_override = authored_material_override
-	if readability_model != null:
+	if readability_model != null and ammunition.presentation_overlay:
 		var readability := readability_model.instantiate() as Node3D
 		add_child(readability)
 		# The overlay's tip is modeled at 0.36885 m. The imported tip remains authoritative.

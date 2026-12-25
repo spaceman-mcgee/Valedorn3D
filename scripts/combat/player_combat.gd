@@ -8,8 +8,6 @@ signal changed
 const CLASSES := [&"warrior", &"ranger", &"magister", &"hierophant"]
 const COOLDOWN := 0.38
 const CHARGE_LIMIT := 0.85
-const BOW_SCENE := preload("res://scenes/ranged/bow.tscn")
-const TRAINING_BOW := preload("res://resources/ranged/training_bow.tres")
 const PROFILES := {
 	&"warrior": preload("res://resources/classes/warrior.tres"),
 	&"ranger": preload("res://resources/classes/ranger.tres"),
@@ -325,12 +323,12 @@ func set_training_bow(enabled: bool) -> void:
 		drawing_primary = false
 		discard_projectiles()
 		return
-	var bow := BOW_SCENE.instantiate() as ValModularBow3D
-	bow.data = TRAINING_BOW
+	var character := avatar.get_node("Visual") as ValCharacterModel3D
+	var bow := character.attach_bow()
+	if bow == null:
+		return
 	bow.projectile_container = get_tree().current_scene
 	bow.firing_entity = avatar
-	var character := avatar.get_node("Visual") as ValCharacterModel3D
-	character.left_grip.add_child(bow)
 	bow.arrow_fired.connect(_register_bow_projectile)
 	training_bow = bow
 	equipment.training_bow_held = true
@@ -338,6 +336,9 @@ func set_training_bow(enabled: bool) -> void:
 
 func _register_bow_projectile(arrow: ValSweptArrow3D) -> void:
 	arrow.add_to_group("player_projectile")
+	var scene := get_tree().current_scene
+	if OS.is_debug_build() and scene != null and scene.has_method("record_arrow_spawn"):
+		scene.record_arrow_spawn(arrow.global_transform)
 
 func _start_bow_draw(cost: float) -> bool:
 	if not training_bow.valid or training_bow.state != ValModularBow3D.State.REST or not _commit(cost):

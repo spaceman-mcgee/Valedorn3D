@@ -27,6 +27,7 @@ func run() -> void:
 	if not bow.valid:
 		quit(1)
 		return
+	check(bow.visual.find_child("Arrow_Root", true, false) == null, "Bow retained the embedded arrow")
 	bow.set_aim_target(Vector3(0, 1.32, -10))
 	var grip := bow.global_position
 	check(not is_instance_valid(bow.arrow), "Resting bow has an arrow")
@@ -35,6 +36,7 @@ func run() -> void:
 		quit(1)
 		return
 	check(bow.arrow.get_parent() == bow.nock and not bow.arrow.is_physics_processing(), "Nocked arrow simulated flight")
+	check(is_equal_approx(bow.arrow.to_local(bow.arrow.tip.global_position).z, -0.752639), "Arrow lost its authored nock-to-tip length")
 	bow.update_draw(0.5)
 	check(is_equal_approx(bow.draw_amount, 0.5), "Half draw amount")
 	check(bow.nock.global_position.is_equal_approx(bow.rest.global_position.lerp(bow.drawn.global_position, 0.5)), "Nock midpoint")
@@ -42,6 +44,11 @@ func run() -> void:
 	var direction := -bow.arrow.global_basis.z.normalized()
 	check(direction.dot(bow.nock.global_position.direction_to(bow.arrow_rest.global_position)) > 0.9999, "Nocked shaft missed ArrowRest")
 	check((bow.arrow.tip.global_position - bow.nock.global_position).normalized().dot(direction) > 0.9999, "ArrowTip received a second rotation")
+	for heading in 8:
+		var aim := bow.global_position + Vector3.FORWARD.rotated(Vector3.UP, heading * TAU / 8.0) * 10.0
+		bow.set_aim_target(aim)
+		check((-bow.arrow.global_basis.z).dot(bow.nock.global_position.direction_to(aim)) > 0.999,
+			"Aimed shaft missed heading %d" % heading)
 	bow.set_aim_target(Vector3(2, 2, -10))
 	check(bow.global_position.is_equal_approx(grip), "Aim moved grip")
 	var before := bow.arrow.global_transform
@@ -49,7 +56,7 @@ func run() -> void:
 	check(shot != null and shot.get_parent() == lab.projectiles, "Arrow did not detach into world container")
 	check(shot.global_transform.is_equal_approx(before) and shot.velocity.is_equal_approx(-before.basis.z.normalized() * 26.0),
 		"Release changed pose or used wrong forward")
-	check(is_instance_valid(shot.trail) and shot.get_node_or_null("Readability") != null, "Flight presentation missing")
+	check(is_instance_valid(shot.trail) and shot.visual.find_child("BowBody", true, false) == null, "Flight presentation missing")
 	check(is_equal_approx(shot.damage, 8.0) and bow.release() == null, "Charge or duplicate release")
 	bow.update_draw(0.08)
 	bow.update_draw(0.1)

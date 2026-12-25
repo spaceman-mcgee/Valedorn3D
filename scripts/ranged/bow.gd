@@ -24,6 +24,8 @@ var limb_shape := -1
 var valid := false
 var recovery_left := 0.0
 var aim_target := Vector3.INF
+var hand_mounted := false
+var grip_point: Node3D
 @onready var visual: Node3D = $Visual
 
 func _ready() -> void:
@@ -34,8 +36,13 @@ func _ready() -> void:
 	if model == null:
 		push_error("Bow model must have a Node3D root.")
 		return
+	if data.embedded_arrow:
+		for name_to_remove in ["Arrow_Root", "ArrowTip"]:
+			var embedded := model.get_node_or_null(name_to_remove)
+			if embedded != null:
+				embedded.free()
 	visual.add_child(model)
-	var grip := model.find_child("GripPoint", true, false) as Node3D
+	grip_point = model.find_child("GripPoint", true, false) as Node3D
 	nock = model.find_child("NockPoint", true, false) as Node3D
 	rest = model.find_child("NockPoint_Rest", true, false) as Node3D
 	drawn = model.find_child("NockPoint_Drawn", true, false) as Node3D
@@ -44,13 +51,14 @@ func _ready() -> void:
 	body_mesh = model.find_child("BowBody", true, false) as MeshInstance3D
 	string_shape = string_mesh.find_blend_shape_by_name(&"Bow_Draw") if string_mesh != null else -1
 	limb_shape = body_mesh.find_blend_shape_by_name(&"Limb_Flex") if body_mesh != null else -1
-	if grip == null or nock == null or rest == null or drawn == null or arrow_rest == null or string_shape < 0:
+	if grip_point == null or nock == null or rest == null or drawn == null or arrow_rest == null or string_shape < 0:
 		push_error("Bow GLB requires GripPoint, ArrowRest, NockPoint and its two references, and BowString.Bow_Draw.")
 		return
-	model.position -= visual.to_local(grip.global_position)
-	if body_mesh != null:
-		body_mesh.material_overlay = limb_overlay
-	string_mesh.material_overlay = string_overlay
+	model.position -= visual.to_local(grip_point.global_position)
+	if data.presentation_overlay:
+		if body_mesh != null:
+			body_mesh.material_overlay = limb_overlay
+		string_mesh.material_overlay = string_overlay
 	valid = true
 	set_draw_amount(0.0)
 
@@ -81,6 +89,7 @@ func update_draw(delta: float) -> void:
 		recovery_left -= delta
 		if recovery_left <= 0.0:
 			state = State.REST
+			_align_nocked_arrow()
 
 func set_draw_amount(amount: float) -> void:
 	if not valid:
@@ -99,6 +108,9 @@ func set_aim_target(point: Vector3) -> void:
 	_align_nocked_arrow()
 
 func _align_nocked_arrow() -> void:
+	if hand_mounted and state == State.REST:
+		transform = data.grip_transform
+		return
 	if aim_target.is_finite():
 		var direction := aim_target - global_position
 		if direction.length_squared() > 0.000001:
@@ -142,8 +154,8 @@ func cancel_draw() -> void:
 	if is_instance_valid(arrow):
 		arrow.queue_free()
 		arrow = null
-	set_draw_amount(0.0)
 	state = State.REST
+	set_draw_amount(0.0)
 
 func _exclude_colliders(node: Node, result: Array[RID]) -> void:
 	if node is CollisionObject3D:
