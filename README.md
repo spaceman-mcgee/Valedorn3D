@@ -2,6 +2,8 @@
 
 Valedorn is a fixed-camera, low-poly fantasy action RPG prototype. Open `project.godot` in **Godot 4.7.2 stable** and press **F5**. The project uses the Compatibility renderer and runs with primitive meshes and the original HUD PNGs. Blender and native addons are optional for this checkout.
 
+If an editor switch leaves combat reporting a generic `Resource` instead of `ValClassProfile3D`, check **Help → About Godot** against `.godot-version`. Close every editor instance for this project, rename the project's generated `.godot` directory to `.godot-backup` (use a different backup name if it already exists), and reopen `project.godot` with the pinned editor. Let imports finish before running. Keep `project.godot`, the shipped assets and the `user://` save directory in place.
+
 ## First playtest
 
 1. You start on the road in Greenmere. Walk with **WASD**, aim with the mouse, and dodge with **Space**. Movement follows the camera's axes.
