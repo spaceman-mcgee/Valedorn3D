@@ -1,22 +1,20 @@
-[gd_resource type="Resource" script_class="ValLootItem3D" format=3]
+[gd_resource type="Resource" script_class="ValLootItem3D" format=3 uid="uid://dt2ocv1oco8cw"]
 
-[ext_resource type="Script" path="res://scripts/loot/item.gd" id="item"]
-[ext_resource type="Script" path="res://scripts/loot/visual.gd" id="visual"]
-[ext_resource type="PackedScene" path="res://assets/items/gemstones/sapphire.glb" id="model"]
-
-[ext_resource type="Texture2D" path="res://assets/items/icons/sapphire.png" id="icon"]
+[ext_resource type="Texture2D" uid="uid://dimhr7jbfhwuu" path="res://assets/items/icons/sapphire.png" id="icon"]
+[ext_resource type="Script" uid="uid://b0f551ps4nfbx" path="res://scripts/loot/item.gd" id="item"]
+[ext_resource type="PackedScene" uid="uid://ond8j0ixjg80" path="res://assets/items/gemstones/sapphire.glb" id="model"]
+[ext_resource type="Script" uid="uid://cbe5l8mcq4let" path="res://scripts/loot/visual.gd" id="visual"]
 
 [sub_resource type="Resource" id="Visual"]
 script = ExtResource("visual")
 model = ExtResource("model")
-icon = ExtResource("icon")
 display_height = 0.34
+icon = ExtResource("icon")
 
 [resource]
 script = ExtResource("item")
 id = "sapphire"
 title = "Sapphire"
 description = "A trade commodity."
-category = "gemstone"
 base_value = 14
 visual = SubResource("Visual")

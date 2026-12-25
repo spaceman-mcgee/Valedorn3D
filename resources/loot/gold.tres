@@ -1,16 +1,15 @@
-[gd_resource type="Resource" script_class="ValLootItem3D" format=3]
+[gd_resource type="Resource" script_class="ValLootItem3D" format=3 uid="uid://db2dogum4j7ml"]
 
-[ext_resource type="Script" path="res://scripts/loot/item.gd" id="item"]
-[ext_resource type="Script" path="res://scripts/loot/visual.gd" id="visual"]
-[ext_resource type="PackedScene" path="res://assets/items/currency/goldpiece.glb" id="model"]
-
-[ext_resource type="Texture2D" path="res://assets/items/icons/gold.png" id="icon"]
+[ext_resource type="Texture2D" uid="uid://ctgymwtvsfoqg" path="res://assets/items/icons/gold.png" id="icon"]
+[ext_resource type="Script" uid="uid://b0f551ps4nfbx" path="res://scripts/loot/item.gd" id="item"]
+[ext_resource type="PackedScene" uid="uid://c134ctmq8xemw" path="res://assets/items/currency/goldpiece.glb" id="model"]
+[ext_resource type="Script" uid="uid://cbe5l8mcq4let" path="res://scripts/loot/visual.gd" id="visual"]
 
 [sub_resource type="Resource" id="Visual"]
 script = ExtResource("visual")
 model = ExtResource("model")
-icon = ExtResource("icon")
 display_height = 0.26
+icon = ExtResource("icon")
 
 [resource]
 script = ExtResource("item")

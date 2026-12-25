@@ -1,16 +1,15 @@
-[gd_resource type="Resource" script_class="ValLootItem3D" format=3]
+[gd_resource type="Resource" script_class="ValLootItem3D" format=3 uid="uid://bamklmgtnav7w"]
 
-[ext_resource type="Script" path="res://scripts/loot/item.gd" id="item"]
-[ext_resource type="Script" path="res://scripts/loot/visual.gd" id="visual"]
-[ext_resource type="PackedScene" path="res://assets/items/currency/silverpiece.glb" id="model"]
-
-[ext_resource type="Texture2D" path="res://assets/items/icons/silver.png" id="icon"]
+[ext_resource type="Texture2D" uid="uid://i4h6yxc7xluk" path="res://assets/items/icons/silver.png" id="icon"]
+[ext_resource type="Script" uid="uid://b0f551ps4nfbx" path="res://scripts/loot/item.gd" id="item"]
+[ext_resource type="PackedScene" uid="uid://c7bucmepybryj" path="res://assets/items/currency/silverpiece.glb" id="model"]
+[ext_resource type="Script" uid="uid://cbe5l8mcq4let" path="res://scripts/loot/visual.gd" id="visual"]
 
 [sub_resource type="Resource" id="Visual"]
 script = ExtResource("visual")
 model = ExtResource("model")
-icon = ExtResource("icon")
 display_height = 0.26
+icon = ExtResource("icon")
 
 [resource]
 script = ExtResource("item")
@@ -18,5 +17,4 @@ id = "silver"
 title = "Silver Piece"
 description = "A physical coin."
 category = "currency"
-base_value = 0
 visual = SubResource("Visual")
