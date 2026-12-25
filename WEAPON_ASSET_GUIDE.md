@@ -29,4 +29,12 @@ For small weapons at gameplay zoom, use presentation-only outlines or replacemen
 
 ## Animated player grips
 
-The shared animated body uses the **Grip** markers under `ModelBasis/RightHand` and `ModelBasis/LeftHand` in `res://scenes/player/authored_body.tscn`. Inspect the sword against `idle_warrior` and the bow against `idle_ranger`. The bow rig stays attached to the left grip during draw and release, and carries the nocked arrow through its existing authored draw motion. Walk currently uses the shared empty-hand pose. See [Character animation guide](CHARACTER_ANIMATION_GUIDE.md) for the testing controls.
+Use **Grip Socket** on weapon definitions to select `Grip.R` (sword or wand) or `Grip.L` (bow or shield). Custom sockets can be added to the appearance resource's **Equipment Sockets** map once there is an authored marker. Both gameplay and the inventory use the same mounted visual. The current hierarchy is:
+
+- `ModelBasis/RightHand/Grip.R/WeaponMount/StarterSword`
+- `ModelBasis/LeftHand/Grip.L/Bow/Visual/TrainingBow`
+- The drawn arrow follows `NockPoint` and moves into the world projectile container on release.
+
+The starter sword's **Grip Transform** in `resources/equipment/starter_sword.tres` applies a temporary −90° X rotation with zero translation. The current sword wrapper keeps its existing local asset adjustment. The Blender sword can replace this temporary rotation once it matches the standardized grip axes.
+
+Use **Grip Transform** in `resources/ranged/training_bow.tres` to adjust the bow's resting grip. It uses −90° Y at rest to cancel the visual child's +90° Y projectile-axis conversion, preserving the imported grip orientation. The bow tracks the target during draw/release while keeping its handle on the socket. Press **F8** in debug gameplay for RGB axes at both hand sockets, mounted weapon, nock, arrow tip and latest shot spawn.

@@ -16,3 +16,9 @@ For the shared body wrapper used by gameplay and inventory, see [Character visua
 For treasure models, use [ITEM_ASSET_GUIDE.md](ITEM_ASSET_GUIDE.md). To replace the placeholder chest mesh and hinge, follow [LOOT_SYSTEM_GUIDE.md](LOOT_SYSTEM_GUIDE.md).
 
 Keep the source weapons at their authored dimensions. Apply stylized readability adjustments in Godot wrapper scenes. The [Combat VFX guide](COMBAT_VFX_GUIDE.md) documents the arrow tip and optional render layers.
+
+## Exporting handheld equipment
+
+Place `Grip.L` and `Grip.R` at the intended weapon pivot in the player rest pose. Keep their authored orientations in `playermodel.glb`; Godot sanitizes the imported names to `Grip_L` and `Grip_R`. The current authored +90° X orientation is already present after import. The Godot body wrapper binds those transforms to the corresponding forearm bones and preserves equipment meter scale independently of the character's display fit.
+
+For bows and arrows use Blender +X forward and +Z up, with standard glTF Y-up export. Keep `GripPoint`, `BowString` with `Bow_Draw`, `ArrowRest`, the named nock markers, `Arrow_Root` and `ArrowTip` as described in [the bow guide](BOW_SYSTEM_GUIDE.md). Keep the filenames and skeleton rest pose compatible when replacing files. If you change the rig, re-export matching animation clips and validate track paths before testing attachments. See [the weapon guide](WEAPON_ASSET_GUIDE.md) for Inspector offsets and the F8 grip overlay.

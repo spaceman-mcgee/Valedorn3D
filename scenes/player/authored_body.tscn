@@ -1,8 +1,11 @@
 [gd_scene format=3 uid="uid://dejpvnmvrmjh3"]
 
-[ext_resource type="PackedScene" uid="uid://cthiufjjhf0m5" path="res://playeranimations.glb" id="1"]
+[ext_resource type="PackedScene" path="res://playermodel.glb" id="1"]
+
+[ext_resource type="Script" path="res://scripts/player/authored_body.gd" id="2"]
 
 [node name="AuthoredBody" type="Node3D" unique_id=1002977032]
+script = ExtResource("2")
 
 [node name="ModelBasis" type="Node3D" parent="." unique_id=729547709]
 transform = Transform3D(-0.79, 0, -6.9063994e-08, 0, 0.79, 0, 6.9063994e-08, 0, -0.79, 0, 0, 0)
@@ -16,8 +19,7 @@ bone_idx = 12
 use_external_skeleton = true
 external_skeleton = NodePath("../Imported/Armature/Skeleton3D")
 
-[node name="Grip" type="Marker3D" parent="ModelBasis/LeftHand" unique_id=1836590059]
-transform = Transform3D(0.0231937, -1.2114911, 0.3661392, -1.2655886, -0.0200329, 0.0138848, -0.0074949, -0.3663253, -1.2116342, 0.0284538, 0.3458032, -0.013478)
+[node name="Grip.L" type="Marker3D" parent="ModelBasis/LeftHand" unique_id=1836590059]
 
 [node name="RightHand" type="BoneAttachment3D" parent="ModelBasis" unique_id=320483196]
 transform = Transform3D(-0.018323176, -0.95707804, 0.28925002, 0.99981445, -0.015826225, 0.010969038, -0.0059205075, 0.2893974, 0.9571905, -0.6906619, 1.8290685, -0.12834178)
@@ -26,5 +28,4 @@ bone_idx = 30
 use_external_skeleton = true
 external_skeleton = NodePath("../Imported/Armature/Skeleton3D")
 
-[node name="Grip" type="Marker3D" parent="ModelBasis/RightHand" unique_id=161612814]
-transform = Transform3D(0.0231937, 1.2114911, -0.3661392, 1.2655886, -0.0200329, 0.0138848, 0.0074937, -0.3663253, -1.2116342, -0.0284537, 0.3458032, -0.013478)
+[node name="Grip.R" type="Marker3D" parent="ModelBasis/RightHand" unique_id=161612814]

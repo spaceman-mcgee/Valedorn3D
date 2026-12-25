@@ -12,6 +12,7 @@ const STACKABLE := false
 @export var visual_definition: ValEquipmentVisual3D
 @export var equipped_model: PackedScene
 @export var icon: Texture2D
+@export var grip_socket := &"Grip.R"
 @export var grip_transform := Transform3D.IDENTITY
 
 @export_group("Light Attack")
