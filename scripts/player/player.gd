@@ -40,7 +40,7 @@ func _physics_process(delta: float) -> void:
 	$Visual.rotation.y = atan2(-facing.x, -facing.z)
 
 	var combat := $Combat as ValPlayerCombat3D
-	var mode := &"walk" if direction.length_squared() > 0.02 else &"idle"
+	var mode := &""
 	if dodge_left > 0.0:
 		mode = &"dodge"
 	elif combat.guarding:
@@ -51,4 +51,5 @@ func _physics_process(delta: float) -> void:
 		mode = &"channel"
 	elif combat.active_attack > 0.0:
 		mode = &"attack"
-	$Visual.show_state(mode)
+	var actual := get_real_velocity()
+	$Visual.show_motion(Vector2(actual.x, actual.z).length(), mode, is_instance_valid(combat.training_bow))

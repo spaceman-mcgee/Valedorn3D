@@ -8,6 +8,16 @@ extends Node3D
 @export var equipment_socket_path: NodePath
 @export var left_grip_path: NodePath
 @export var equipment_model: PackedScene
+@export_group("Animation")
+@export var clips: Dictionary[StringName, StringName] = {
+	&"idle": &"idle_empty", &"idle_sword": &"idle_warrior",
+	&"idle_bow": &"idle_ranger", &"walk": &"walking_empty",
+}
+@export_range(0.0, 1.0, 0.01) var locomotion_blend := 0.12
+@export_range(0.0, 1.0, 0.01) var idle_blend := 0.16
+@export_range(0.1, 4.0, 0.05) var walking_playback_speed := 1.0
+@export_range(0.01, 1.0, 0.01) var movement_threshold := 0.12
+const LOOP_STATES := [&"idle", &"idle_sword", &"idle_bow", &"walk"]
 signal appearance_changed
 
 @export var appearance: ValCharacterAppearance3D = ValCharacterAppearance3D.new()
@@ -21,6 +31,11 @@ var held_fallback := false
 var visual_layers: Array[ValEquipmentVisual3D] = []
 @onready var fallback_weapon := $MainHand/Sword as Node3D
 var preview_only := false
+var requested_state := &"idle"
+var playing_state := &""
+var walking := false
+var blend_left := 0.0
+var preview_bow: Node3D
 var animator: AnimationPlayer
 var animation_state: AnimationNodeStateMachinePlayback
 
@@ -48,8 +63,8 @@ func _ready() -> void:
 				tree.active = not preview_only
 				if not preview_only:
 					animation_state = tree.get("parameters/playback") as AnimationNodeStateMachinePlayback
-		if preview_only and animator != null:
-			_strip_preview_methods()
+		if animator != null:
+			_configure_clips()
 		if not equipment_socket_path.is_empty():
 			var authored_socket := body.get_node_or_null(equipment_socket_path) as Node3D
 			if authored_socket != null:
@@ -69,6 +84,7 @@ func _ready() -> void:
 	add_child(layers)
 	layers.apply_layers([])
 	set_skin_tint(appearance.skin_color, false)
+	show_state(&"idle")
 
 func set_skin_tint(color: Color, notify := true) -> void:
 	for path in ["Head", "Neck", "LeftHand", "RightHand"]:
@@ -110,33 +126,74 @@ func show_weapon(definition: ValWeaponDefinition3D, show_fallback: bool) -> void
 			weapon_visual.transform = definition.grip_transform
 
 func set_weapon_swing(angle: float) -> void:
-	if animator == null and animation_state == null:
+	if animation_state == null and (animator == null or not animator.has_animation(clips.get(&"attack", &"attack"))):
 		weapon_mount.rotation.y = angle
 
-func _strip_preview_methods() -> void:
+func _configure_clips() -> void:
 	for library_name in animator.get_animation_library_list():
 		var library := animator.get_animation_library(library_name)
 		var replacement: AnimationLibrary
 		for clip_name in library.get_animation_list():
+			var qualified := clip_name if library_name.is_empty() else StringName("%s/%s" % [library_name, clip_name])
+			var loop := LOOP_STATES.any(func(state): return clips.get(state) == qualified)
 			var clip := library.get_animation(clip_name)
-			for index in clip.get_track_count():
-				if clip.track_get_type(index) == Animation.TYPE_METHOD:
-					if replacement == null:
-						replacement = library.duplicate() as AnimationLibrary
-					var safe := clip.duplicate() as Animation
-					for track in safe.get_track_count():
-						if safe.track_get_type(track) == Animation.TYPE_METHOD:
-							safe.track_set_enabled(track, false)
-					replacement.remove_animation(clip_name)
-					replacement.add_animation(clip_name, safe)
-					break
+			if not loop and not preview_only:
+				continue
+			if replacement == null:
+				replacement = library.duplicate() as AnimationLibrary
+			var safe := clip.duplicate() as Animation
+			if loop:
+				safe.loop_mode = Animation.LOOP_LINEAR
+			if preview_only:
+				for track in safe.get_track_count():
+					if safe.track_get_type(track) in [Animation.TYPE_METHOD, Animation.TYPE_AUDIO, Animation.TYPE_ANIMATION]:
+						safe.track_set_enabled(track, false)
+			replacement.remove_animation(clip_name)
+			replacement.add_animation(clip_name, safe)
 		if replacement != null:
 			animator.remove_animation_library(library_name)
 			animator.add_animation_library(library_name, replacement)
 
+func _process(delta: float) -> void:
+	blend_left = maxf(0.0, blend_left - delta)
+
+func show_motion(horizontal_speed: float, action: StringName, has_bow: bool) -> void:
+	var threshold := movement_threshold * (0.55 if walking else 1.0)
+	walking = horizontal_speed >= threshold
+	var idle := &"idle_bow" if has_bow else (&"idle_sword" if held_definition != null and held_definition.animation_profile == &"one_handed_sword" else &"idle")
+	var fallback := &"walk" if walking else idle
+	if not action.is_empty() and (animation_state != null or (animator != null and animator.has_animation(clips.get(action, action)))):
+		show_state(action)
+	else:
+		show_state(fallback)
+
 func show_state(state: StringName) -> void:
+	requested_state = state
 	if animation_state != null:
 		if animation_state.get_current_node() != state:
 			animation_state.travel(state)
-	elif animator != null and animator.has_animation(state) and animator.current_animation != state:
-		animator.play(state, 0.12)
+		return
+	if animator == null:
+		return
+	var clip: StringName = clips.get(state, state)
+	if not animator.has_animation(clip):
+		clip = clips.get(&"idle", &"idle")
+	if not animator.has_animation(clip) or animator.current_animation == clip:
+		return
+	var blend := locomotion_blend if state == &"walk" or playing_state == &"walk" else idle_blend
+	blend_left = blend if animator.is_playing() else 0.0
+	animator.play(clip, blend, walking_playback_speed if state == &"walk" else 1.0)
+	playing_state = state
+
+func show_preview_bow(enabled: bool) -> void:
+	if not preview_only or enabled == is_instance_valid(preview_bow):
+		return
+	if enabled:
+		preview_bow = Node3D.new()
+		left_grip.add_child(preview_bow)
+		preview_bow.rotation.y = PI / 2.0
+		preview_bow.add_child(preload("res://assets/items/weapons/ranged/TrainingBow.glb").instantiate())
+	else:
+		preview_bow.hide()
+		preview_bow.queue_free()
+		preview_bow = null

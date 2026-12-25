@@ -1,7 +1,26 @@
 # Character animation guide
 
-The shared humanoid scene is `scenes/player/player.tscn`. Its placeholder is approximately 1.8 m tall and has a rigid MainHand socket. Assign a GLB wrapper to **Visual → Body Model** to switch to an authored character. Keep the player capsule and movement components on the outer scene. Replacing the visual scene then preserves existing collisions and class behavior.
+## Playtesting
 
-Use a consistent Skeleton3D bone convention: `root`, `hips`, `spine`, `head`, paired arms and hands, and paired legs and feet. Add BoneAttachment3D nodes on matching hand and back bones in the GLB wrapper for equipment. In **Visual**, assign **Equipment Socket Path** relative to the wrapper and **Equipment Model** for its visual. Deforming clothes and armor must be skinned against the same skeleton and bind pose as the character. Hair, rigid accessories and shields can use separate socket scenes.
+Open the 3D project and press **F5**. The player starts with the starter sword. Walk with **WASD** and release movement to return to the idle for the weapon in hand. Press **I** to inspect the animated character or unequip the sword. In the training grounds south of the starting trail, walk onto the **Ranger** pad to equip the Training Bow. **T** stows or redraws the training weapon. Hold and release **left mouse** to test bow draw and release. Press **F8** in a debug build to show the active clip, requested state, movement speed, playback speed, blend, weapon and socket.
 
-Use in-place clips. **Animation Player Path** is relative to the imported wrapper and may play clips named `idle`, `walk`, `dodge`, `attack`, `charge`, `shield_hold`, and `channel`. An optional wrapper **Animation Tree Path** can target a configured state machine with matching state names. With a tree present, define transitions in the wrapper. Combo-specific state names, hurt/death clips, guard raise/lower, parry, and detailed locomotion blends are still planned. Damage occurs in the combat timeline even when animations are unavailable. Verify sword release against the damage frame in training before authoring final poses.
+## Import and rig
+
+The active body wrapper is `res://scenes/player/authored_body.tscn`. It instances `res://playeranimations.glb` under `ModelBasis/Imported` with the existing presentation scale and facing. The new export has a single skinned humanoid and matches the previous export's 49 joint names, hierarchy and rest transforms. The player collision capsule stays on `res://scenes/player/player.tscn`. Movement is driven by the character controller. Keep future locomotion clips in place and preserve the authored pelvis motion.
+
+| Logical key | Imported clip | Use |
+| --- | --- | --- |
+| `idle` | `idle_empty` | Empty hands, including the current Magister and Hierophant fallback |
+| `idle_sword` | `idle_warrior` | Stationary with the one-handed sword |
+| `idle_bow` | `idle_ranger` | Stationary with the Training Bow |
+| `walk` | `walking_empty` | Ground locomotion with any loadout |
+
+The four clips loop. Real horizontal movement after collision resolution selects walking. In `res://scenes/player/character_visual.tscn`, select the root to edit **Animation Player Path**, **Clips**, **Locomotion Blend** (0.12 s), **Idle Blend** (0.16 s), **Walking Playback Speed** (1.0×) and **Movement Threshold** (0.12 m/s). The lower stopping threshold prevents flicker. The inventory shares the rig and idle selection in its isolated view and suppresses imported gameplay-related tracks.
+
+## Adding clips
+
+Export the updated skinned character with the same armature and named actions, reimport it, then verify each clip and its bone track paths in Godot. Update **Clips** to map replacement names or add existing action keys such as `dodge`, `attack`, `charge`, `shield_hold` and `channel`. A wrapper may instead provide an **Animation Tree Path** for authored state-machine transitions. Keep combat timing in the combat controller and test action poses against its hit and release frames.
+
+`ModelBasis/RightHand/Grip` follows `forearm.r` and holds the sword. `ModelBasis/LeftHand/Grip` follows `forearm.l` and holds the bow. To refine grip, adjust that marker's local transform in the body wrapper or the sword item's **Grip Transform** for item-specific alignment. The bow and nocked arrow inherit the left grip and their existing weapon wrapper orientation.
+
+Weapon-specific walking, character draw/release, dodge, shield and attack clips are pending. Walking uses the empty-hand pose while weapons stay attached. The bow's existing shape-key animation and sword swing presentation supply combat feedback in the meantime.

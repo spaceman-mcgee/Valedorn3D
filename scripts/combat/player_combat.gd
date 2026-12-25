@@ -320,6 +320,8 @@ func set_training_bow(enabled: bool) -> void:
 		training_bow.hide()
 		training_bow.queue_free()
 		training_bow = null
+		equipment.training_bow_held = false
+		equipment.changed.emit()
 		drawing_primary = false
 		discard_projectiles()
 		return
@@ -331,6 +333,8 @@ func set_training_bow(enabled: bool) -> void:
 	character.left_grip.add_child(bow)
 	bow.arrow_fired.connect(_register_bow_projectile)
 	training_bow = bow
+	equipment.training_bow_held = true
+	equipment.changed.emit()
 
 func _register_bow_projectile(arrow: ValSweptArrow3D) -> void:
 	arrow.add_to_group("player_projectile")

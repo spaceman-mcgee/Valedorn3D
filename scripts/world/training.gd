@@ -131,6 +131,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if not active or key == null or not key.pressed or key.echo or key.physical_keycode != KEY_T:
 		return
+	if combat.class_id == &"ranger":
+		combat._cancel_actions()
+		combat.set_training_bow(not is_instance_valid(combat.training_bow))
+		get_viewport().set_input_as_handled()
+		return
 	var starter := combat.profile.starting_weapon
 	if starter != null:
 		combat.equipment.equip(&"" if combat.equipment.equipped_id() != &"" else starter.id)

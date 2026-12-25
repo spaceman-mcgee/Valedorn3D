@@ -22,6 +22,7 @@ var progression := ValAdventureProgress3D.new()
 var status_message := ""
 var message_left := 0.0
 var starting_position := Vector3.ZERO
+var animation_debug: Label
 
 func _enter_tree() -> void:
 	for binding in [["move_left", KEY_A], ["move_right", KEY_D], ["move_forward", KEY_W],
@@ -65,6 +66,17 @@ func _exit_tree() -> void:
 	get_tree().paused = false
 
 func _process(delta: float) -> void:
+	if is_instance_valid(animation_debug) and animation_debug.visible:
+		var visual := player.get_node("Visual") as ValCharacterModel3D
+		var motion := player.get_real_velocity()
+		var mounted := is_instance_valid(combat.training_bow)
+		var weapon := "Training Bow" if mounted else String(combat.equipment.equipped_id())
+		var clip := String(visual.animator.current_animation) if visual.animator != null else ""
+		var playback := visual.animator.get_playing_speed() if visual.animator != null else 0.0
+		var socket := "Left grip" if mounted else ("Right grip" if not weapon.is_empty() else "—")
+		animation_debug.text = "%s  ·  %s\n%.2f m/s  ·  %.2f×  ·  %s\n%s  ·  %s" % [
+			clip, visual.requested_state, Vector2(motion.x, motion.z).length(), playback,
+			"blending" if visual.blend_left > 0.0 else "steady", weapon if not weapon.is_empty() else "Empty hands", socket]
 	_update_treasure_station()
 	chest_prompt = _nearby_chest()
 	if combat.health <= 0.0:
@@ -98,6 +110,20 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_echo():
+		return
+	if OS.is_debug_build() and event is InputEventKey and event.pressed and event.physical_keycode == KEY_F8:
+		if not is_instance_valid(animation_debug):
+			var panel := PanelContainer.new()
+			panel.theme = ValUIStyle.THEME
+			panel.position = Vector2(36, 222)
+			panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			ui.add_child(panel)
+			animation_debug = ValUIStyle.label("", &"Muted")
+			panel.add_child(animation_debug)
+		else:
+			animation_debug.visible = not animation_debug.visible
+			animation_debug.get_parent().visible = animation_debug.visible
+		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("interact"):
 		var chest := _nearby_chest()

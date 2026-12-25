@@ -8,6 +8,7 @@ var training_layers: Array[ValEquipmentVisual3D] = []
 @export var available_weapons: Array[ValWeaponDefinition3D] = []
 var active_weapon: ValWeaponDefinition3D
 var current_class: StringName
+var training_bow_held := false
 @onready var visual := get_node("../Visual") as ValCharacterModel3D
 
 func use_class(profile: ValClassProfile3D) -> void:

@@ -17,6 +17,9 @@ func bind_source(source: ValCharacterModel3D) -> void:
 	model.appearance = source.appearance
 	model.body_model = source.body_model
 	model.equipment_socket_path = source.equipment_socket_path
+	model.left_grip_path = source.left_grip_path
+	model.clips = source.clips.duplicate()
+	model.idle_blend = source.idle_blend
 	model.equipment_model = source.equipment_model
 	model.animation_player_path = source.animation_player_path
 	# The preview explicitly uses its idle clip and never drives the gameplay tree.
@@ -28,6 +31,8 @@ func bind_source(source: ValCharacterModel3D) -> void:
 func reflect_equipment(equipment: ValPlayerEquipment3D) -> void:
 	model.show_weapon(equipment.active_weapon, equipment.uses_placeholder_weapon())
 	model.show_layers(equipment.training_layers)
+	model.show_preview_bow(equipment.training_bow_held)
+	model.show_motion(0.0, &"", equipment.training_bow_held)
 
 func set_active(active: bool) -> void:
 	dragging = false

@@ -79,6 +79,7 @@ radial_segments = 7
 [node name="Visual" type="Node3D"]
 script = ExtResource("4")
 body_model = ExtResource("body")
+animation_player_path = NodePath("ModelBasis/Imported/AnimationPlayer")
 equipment_socket_path = NodePath("ModelBasis/RightHand/Grip")
 left_grip_path = NodePath("ModelBasis/LeftHand/Grip")
 
